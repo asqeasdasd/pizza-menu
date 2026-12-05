@@ -1,0 +1,29 @@
+Planet surface textures copied unchanged from the user's installed GTNH 2.9:
+gregtech-5.09.54.133.jar, assets/gregtech/textures/solarsystem/*.png
+Dimension display cube faces copied unchanged from the same JAR:
+assets/gtneioreplugin/textures/blocks/*_top.png, *_left.png, *_right.png
+These provide 41 mapped world icons with separate original faces (132 face
+textures are included in total). Worlds without matching display-block textures
+retain the previous surface renderer.
+Project: GTNewHorizons/GT5-Unofficial
+Source: https://github.com/GTNewHorizons/GT5-Unofficial/tree/master/src/main/resources/assets/gregtech/textures/solarsystem
+License: LGPL v3; see gregtech-LICENSE.txt. The full GPL v3 text is also included
+as enderio-COPYING.txt in this resource directory.
+
+Textures are used on code-rendered isometric cubes. The rocket overlay is an
+original code-rendered pixel symbol inspired by Galacticraft, not a copied asset.
+The other access badges are original native pixel drawings based on the user's
+reference images: portals, dreamcatcher, spatial cell, potion, pickaxe, rift,
+mirror, and dimension portal blocks.
+
+Special world textures copied unchanged from the user's GTNH 2.9 installation:
+appliedenergistics2-rv3-beta-1050-GTNH.jar:
+  assets/appliedenergistics2/textures/blocks/BlockSpatialPylon.png
+  assets/appliedenergistics2/textures/blocks/BlockSpatialPylon_end.png
+extrautilities-1.2.12.jar:
+  assets/extrautils/textures/blocks/dark_portal.png
+  assets/extrautils/textures/blocks/light_portal.png
+Thaumcraft-1.7.10-4.2.3.5.jar:
+  assets/thaumcraft/textures/blocks/mirrorpane.png
+No AE2, Extra Utilities, or Thaumcraft classes are bundled or required by the UI.
+The maze, aura node, mirror cube and gas giants are rendered by native UI code.

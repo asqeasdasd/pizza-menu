@@ -1,0 +1,9 @@
+toolbox.server|Для ящика нужен Pizza Menu 0.8.0 на сервере.|Toolboxes require Pizza Menu 0.8.0 on the server.
+toolbox.hint|1–8 / ЛКМ: выбрать · СКМ: добавить / извлечь|1–8 / LMB: select · MMB: add / retrieve
+toolbox.drag|Shift+ЛКМ: переместить · Колесо: инструмент|Shift+LMB: move · Scroll: cycle tools
+toolbox.pick|ЛКМ по предмету: положить в ящик|LMB an item to put it in the toolbox
+toolbox.large|У этого предмета слишком много данных для ящика.|This item contains too much data for the toolbox.
+toolbox.tooltip|СКМ: ящик · Shift+СКМ: убрать инструмент|MMB: toolbox · Shift+MMB: put tool away
+toolbox.choose.title|Выберите предмет|Choose an item
+toolbox.choose.back|ПКМ: назад · Esc: закрыть|RMB: back · Esc: close
+toolbox.hotbar|Панель быстрого доступа|Hotbar

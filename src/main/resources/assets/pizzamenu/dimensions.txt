@@ -1,0 +1,57 @@
+Dimension	Name	Notes
+DIM0	Overword	Also known as Earth or /region/ folder
+DIM-1	Nether	
+DIM1	The End	
+DIM2	Spectre World	Accessed with the Spectre Key
+DIM7	Twilight Forest	Twilight Forest
+DIM25	Makemake	
+DIM28	Moon	
+DIM29	Mars	
+DIM30	Asteroids	
+DIM31	Alpha Centauri Bb	
+DIM32	Barnarda C	
+DIM33	Kuiper Belt	
+DIM35	Europa	
+DIM36	Io	
+DIM37	Mercury	
+DIM38	Phobos	
+DIM39	Venus	
+DIM40	Deimos	
+DIM41	Enceladus	
+DIM42	Ceres	
+DIM43	Ganymede	
+DIM44	Titan	
+DIM45	Callisto	
+DIM46	Oberon	
+DIM47	Proteus	
+DIM48	Triton	
+DIM49	Pluto	
+DIM51	Uranus	
+DIM55	Spirit World	Drink a Brew of Sleeping from Witchery
+DIM56	The Torment	Fight the Lord of Torment from Witchery
+DIM60	Bedrock Dimension	Left-click bedrock at the bottom of the Overworld with an Awakened Ichorium Pickaxe from Thaumic Tinkerer
+DIM63	Ross128ba	
+DIM64	Ross128b	
+DIM70	Mirror	Summon a demon (Page 49 of Circle magic from Witchery) and trap him in a mirror (Page 68 of Circle magic) then walk into the mirror to fight your reflection. Walls can be broken with erosion potions(Intended) and the World Breaker from Avaritia. (Citation needed)
+DIM71	Jupiter	
+DIM74	Neptune	
+DIM77	Saturn	
+DIM81	Barnarda E	
+DIM82	Barnarda F	
+DIM83	Haumea	
+DIM84	Vega B	
+DIM85	T Ceti E	
+DIM86	Miranda	
+DIM90	Neper	
+DIM91	Maahes	
+DIM92	Anubis	
+DIM93	Horus	
+DIM94	Seth	
+DIM100	Deep Dark	Extra Utilities' Deep Dark
+DIM112	The Last Millenium	Extra Utilities' The Last Millenium
+Cannot /tpa to this dim.
+Cannot fly in this dim.
+
+DIM227	Toxic Everglades	Use an Alkalus Disk [Activated] in a ring of Containment Frames placed like a Nether Portal.
+Also known as dimensionDarkWorld
+

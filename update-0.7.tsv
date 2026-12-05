@@ -1,0 +1,135 @@
+head.choose|Голова игрока: введите ник|Player head: enter a name
+share.chat|%s делится: %s|%s shares: %s
+share.error|Не удалось получить или отправить настройки.|Could not receive or publish settings.
+share.unsupported|Для обмена нужен Pizza Menu 0.7.0 на сервере.|Sharing requires Pizza Menu 0.7.0 on the server.
+share.place.menu|ЛКМ по маленькой пицце: добавить меню|Click the small wheel to place the menu
+share.place.sector|ЛКМ по большой пицце: добавить сектор|Click the large wheel to place the sector
+program.toc.12|Ожидание и условия|Key waits and conditions
+program.toc.13|Шаблоны условий|Condition templates
+program.page.16|Ожидание клавиши\n\nwait (E) — ждать нового нажатия E.\nwait (SPACE) — ждать пробела.\n\nУдерживаемую заранее клавишу сначала нужно отпустить. Нажатия в меню не засчитываются.\n\nВ пицца-меню программы и таймеры стоят на паузе. После закрытия продолжаются. Перетаскивание дисплея не останавливает отсчёт.|Wait for a key\n\nwait (E) — wait for a new E press.\nwait (SPACE) — wait for Space.\n\nRelease an already-held key first. Menu key presses do not count.\n\nPizza menus pause programs and timers. Closing them resumes execution. Moving a display does not pause its timer.
+program.page.17|Условия\n\nif health < 10 and not key(LSHIFT)\n  message Мало здоровья\nelse\n  message Всё хорошо\nend\n\nand / or / not — И / ИЛИ / НЕ.\nСкобки задают порядок.\nСравнения: == != < > <= >=\n\nПеременные: result, x, y, z, dim, health, food, slot.\nkey(E) — клавиша нажата.\nelse можно не указывать.|Conditions\n\nif health < 10 and not key(LSHIFT)\n  message Low health\nelse\n  message Ready\nend\n\nand / or / not are logical gates.\nParentheses control grouping.\nComparisons: == != < > <= >=\n\nVariables: result, x, y, z, dim, health, food, slot.\nkey(E) checks a held key.\nelse is optional.
+program.page.18|Шаблон: проверка здоровья\n\nwait (E)\nif health < 10 and not key(LSHIFT)\n  message Мало здоровья\nelse\n  message Всё хорошо\nend\n\nПосле нажатия E проверяет здоровье и Shift. Сообщение видно только вам.|Template: health check\n\nwait (E)\nif health < 10 and not key(LSHIFT)\n  message Low health\nelse\n  message Ready\nend\n\nAfter E, checks health and Shift. The message is local.
+program.page.19|Шаблон: ожидание в цикле\n\nrepeat\n  wait (F)\n  if key(LSHIFT) or key(LCONTROL)\n    message С модификатором\n  else\n    message Просто F\n  end\nend\n\nОстановить: активировать сектор или его хоткей ещё раз.|Template: repeated key wait\n\nrepeat\n  wait (F)\n  if key(LSHIFT) or key(LCONTROL)\n    message Modifier pressed\n  else\n    message Just F\n  end\nend\n\nActivate the sector or its hotkey again to stop.
+icon.label.currency_red|Красная монета|Red coin
+icon.label.currency_gold|Золотая монета|Gold coin
+icon.label.currency_green|Зелёная монета|Green coin
+icon.label.underscore|Подчёркивание|Underscore
+icon.label.dot|Точка|Dot
+icon.label.comma|Запятая|Comma
+icon.label.exclamation|Восклицание|Exclamation
+icon.label.question|Вопрос|Question
+icon.label.colon|Двоеточие|Colon
+icon.label.semicolon|Точка-запятая|Semicolon
+icon.label.slash|Косая черта|Slash
+icon.label.backslash|Обратная черта|Backslash
+icon.label.quote|Кавычки|Quotes
+icon.label.apostrophe|Апостроф|Apostrophe
+icon.label.ampersand|Амперсанд|Ampersand
+icon.label.caret|Степень|Caret
+icon.label.hash|Решётка|Hash
+icon.label.percent|Процент|Percent
+icon.label.less|Меньше|Less
+icon.label.less_equal|Меньше равно|Less equal
+icon.label.greater|Больше|Greater
+icon.label.greater_equal|Больше равно|Greater equal
+icon.label.tilde|Тильда|Tilde
+icon.label.brackets_left|Левая скобка|Left bracket
+icon.label.brackets_right|Правая скобка|Right bracket
+icon.label.brace_left|Левая фигурная|Left brace
+icon.label.brace_right|Правая фигурная|Right brace
+icon.label.paren_left|Левая круглая|Left parenthesis
+icon.label.paren_right|Правая круглая|Right parenthesis
+icon.label.color_red|Красный|Red
+icon.label.color_green|Зелёный|Green
+icon.label.color_blue|Синий|Blue
+icon.label.color_cyan|Голубой|Cyan
+icon.label.color_purple|Фиолетовый|Purple
+icon.label.color_yellow|Жёлтый|Yellow
+icon.label.color_white|Белый|White
+icon.label.color_gray|Серый|Gray
+icon.label.color_black|Чёрный|Black
+icon.label.forbidden|Запрет|Forbidden
+icon.label.heart_outline|Контур сердца|Heart outline
+icon.label.corner_tl|Верхний левый|Top left
+icon.label.corner_tr|Верхний правый|Top right
+icon.label.corner_bl|Нижний левый|Bottom left
+icon.label.corner_br|Нижний правый|Bottom right
+icon.label.tee_left|Ответвление влево|Left branch
+icon.label.tee_right|Ответвление вправо|Right branch
+icon.label.tee_up|Ответвление вверх|Up branch
+icon.label.tee_down|Ответвление вниз|Down branch
+icon.label.crosshair|Перекрестие|Crosshair
+icon.label.circle|Кольцо|Ring
+icon.label.circle_filled|Круг|Circle
+icon.label.diagonal_ne|Диагональ вправо|Right diagonal
+icon.label.diagonal_nw|Диагональ влево|Left diagonal
+icon.label.diagonal_se|Наклон вправо|Right slope
+icon.label.diagonal_sw|Наклон влево|Left slope
+icon.label.arrow_ne|Вправо вверх|Up right
+icon.label.arrow_nw|Влево вверх|Up left
+icon.label.arrow_se|Вправо вниз|Down right
+icon.label.arrow_sw|Влево вниз|Down left
+icon.label.double_horizontal|Встречные стрелки|Opposing arrows
+icon.label.double_vertical|Вертикальные стрелки|Vertical arrows
+icon.label.shuffle_horizontal|Перемешивание|Shuffle
+icon.label.shuffle_vertical|Вертикальное перемешивание|Vertical shuffle
+icon.label.swap_horizontal|Обмен|Swap
+icon.label.rotate_ccw|Поворот влево|Rotate left
+icon.label.rotate_cw|Поворот вправо|Rotate right
+icon.label.enter_left|Ввод влево|Enter left
+icon.label.enter_right|Ввод вправо|Enter right
+icon.label.battery_low|Низкий заряд|Low battery
+icon.label.battery_full|Полный заряд|Full battery
+icon.label.battery_empty|Пустая батарея|Empty battery
+icon.label.radiation|Радиация|Radiation
+icon.label.thermometer_cold|Холод|Cold
+icon.label.thermometer_hot|Жара|Hot
+icon.label.thermometer_normal|Температура|Temperature
+icon.label.thermometer_freeze|Мороз|Freezing
+icon.label.thermometer_max|Перегрев|Overheating
+icon.label.download|Загрузка|Download
+icon.label.upload|Выгрузка|Upload
+icon.label.crown|Корона|Crown
+icon.label.firework|Фейерверк|Firework
+icon.label.potions|Зелья|Potions
+icon.label.anchor|Якорь|Anchor
+icon.label.flask|Колба|Flask
+icon.label.sun|Солнце|Sun
+icon.label.moon|Луна|Moon
+icon.label.snow|Снежинка|Snowflake
+icon.label.rain|Дождь|Rain
+icon.label.cloud|Облако|Cloud
+icon.label.waves|Волны|Waves
+icon.label.flag|Флаг|Flag
+icon.label.flag_white|Белый флаг|White flag
+icon.label.unlock|Открытый замок|Unlocked
+icon.label.target|Цель|Target
+icon.label.ghost|Призрак|Ghost
+icon.label.radar|Радар|Radar
+icon.label.eye|Глаз|Eye
+icon.label.hourglass|Песочные часы|Hourglass
+icon.label.timer_stopwatch|Секундомер|Stopwatch
+icon.label.refresh|Обновить|Refresh
+icon.label.loop|Цикл|Loop
+icon.label.power|Питание|Power
+icon.label.volume|Звук|Sound
+icon.label.mute|Без звука|Muted
+icon.label.music|Музыка|Music
+icon.label.infinity|Бесконечность|Infinity
+icon.label.cube|Куб|Cube
+icon.label.portal|Портал|Portal
+icon.label.rocket|Ракета|Rocket
+icon.label.planet|Планета|Planet
+icon.label.leaf|Лист|Leaf
+icon.label.pickaxe|Кирка|Pickaxe
+icon.label.wrench|Гаечный ключ|Wrench
+icon.label.trash|Удалить|Trash
+icon.label.copy|Копировать|Copy
+icon.label.paste|Вставить|Paste
+icon.label.keyboard|Клавиатура|Keyboard
+icon.label.calculator|Калькулятор|Calculator
+icon.label.stack64|Стак|Stack
+icon.label.not_equal|Не равно|Not equal
+icon.label.at|Собака|At sign
+icon.label.backtick|Обратный апостроф|Backtick
+wheel.keys|Esc / ПКМ — назад · Ctrl+L — поделиться|Esc / RMB — back · Ctrl+L — share
