@@ -1,10 +1,10 @@
 [
   {
-    "modid": "pizzamenu",
-    "name": "Pizza Menu",
+    "modid": "${modId}",
+    "name": "${modName}",
     "description": "A configurable key opens an eight-sector radial menu.",
-    "version": "0.8.3",
-    "mcversion": "1.7.10",
+    "version": "${modVersion}",
+    "mcversion": "${minecraftVersion}",
     "authorList": ["asqe"],
     "dependencies": []
   }

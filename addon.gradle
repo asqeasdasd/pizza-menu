@@ -1,0 +1,96 @@
+import groovy.json.JsonException
+import groovy.json.JsonSlurper
+import org.gradle.work.DisableCachingByDefault
+
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.nio.file.StandardCopyOption
+import java.util.zip.ZipException
+import java.util.zip.ZipFile
+
+import static java.nio.file.LinkOption.NOFOLLOW_LINKS
+
+// Keep the template formatter available while preserving the existing source layout.
+spotless {
+    enforceCheck false
+}
+
+def productionJar = tasks.named('reobfJar').flatMap { it.archiveFile }
+def modsPath = providers.gradleProperty('modsDir').orElse(providers.environmentVariable('PIZZA_MENU_MODS_DIR'))
+
+tasks.register('deployLocal', DeployLocal) {
+    group = 'deployment'
+    description = 'Installs the reobfuscated Pizza Menu JAR into an existing mods directory.'
+    archive.set(productionJar)
+    destinationPath.set(modsPath)
+    projectDirectory.set(layout.projectDirectory)
+}
+
+tasks.named('test', Test) {
+    useJUnit()
+    classpath += configurations.lwjgl2Classpath
+    inputs.file(productionJar)
+    inputs.files(sourceSets.main.allSource)
+    systemProperty 'pizzamenu.jar', productionJar.get().asFile.absolutePath
+    systemProperty 'pizzamenu.testClasspath', classpath.asPath
+}
+
+@DisableCachingByDefault(because = 'Deployment updates an existing local Minecraft instance')
+abstract class DeployLocal extends DefaultTask {
+    @InputFile
+    abstract RegularFileProperty getArchive()
+
+    @Optional @Input
+    abstract Property<String> getDestinationPath()
+
+    @Internal
+    abstract DirectoryProperty getProjectDirectory()
+
+    @TaskAction
+    void deploy() {
+        Path source = archive.get().asFile.toPath()
+        String modsPath = destinationPath.orNull
+        Path projectPath = projectDirectory.get().asFile.toPath()
+        if (!modsPath?.trim()) {
+            throw new GradleException('Set -PmodsDir or PIZZA_MENU_MODS_DIR to an existing mods directory.')
+        }
+        Path modsDir = projectPath.resolve(Paths.get(modsPath)).normalize()
+        if (!Files.isDirectory(modsDir) || !Files.isWritable(modsDir)) {
+            throw new GradleException("Mods directory does not exist or is not writable: $modsDir")
+        }
+
+        Path target = modsDir.resolve(source.fileName)
+        if (Files.exists(target, NOFOLLOW_LINKS) && !isPizzaMenuJar(target)) {
+            throw new GradleException("Refusing to overwrite an unrelated file: $target")
+        }
+        def previousJars = Files.newDirectoryStream(modsDir, 'pizza-menu-1.7.10-*.jar').withCloseable { files ->
+            files.findAll { it != target && isPizzaMenuJar(it) }
+        }
+        Path candidate = Files.createTempFile(modsDir, '.pizza-menu-', '.tmp')
+        try {
+            Files.copy(source, candidate, StandardCopyOption.REPLACE_EXISTING)
+            Files.move(candidate, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            previousJars.each { Files.deleteIfExists(it) }
+        } finally {
+            Files.deleteIfExists(candidate)
+        }
+        println "Installed $target"
+    }
+
+    static boolean isPizzaMenuJar(Path file) {
+        if (!Files.isRegularFile(file, NOFOLLOW_LINKS)) return false
+
+        try (ZipFile jar = new ZipFile(file.toFile())) {
+            def metadata = jar.getEntry('mcmod.info')
+            if (metadata == null || jar.getEntry('ru/pizzamenu/PizzaMenuMod.class') == null) return false
+
+            def mods = jar.getInputStream(metadata).withCloseable { stream ->
+                new JsonSlurper().parse(stream, 'UTF-8')
+            }
+            return mods instanceof List && mods.size() == 1 && mods[0] instanceof Map && mods[0].modid == 'pizzamenu'
+        } catch (ZipException | JsonException ignored) {
+            return false
+        }
+    }
+}

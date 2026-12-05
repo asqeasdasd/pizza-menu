@@ -1,5 +1,11 @@
 package ru.pizzamenu;
 
+import ru.pizzamenu.anchor.AnchorWire;
+import ru.pizzamenu.dimension.DimensionAccessWire;
+import ru.pizzamenu.player.PlayerRecord;
+import ru.pizzamenu.profile.ProfileWire;
+import ru.pizzamenu.share.ShareWire;
+
 public class CommonProxy {
     public void toolboxFeatures(boolean supported){}
     public void shareFeatures(boolean supported){}

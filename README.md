@@ -1,9 +1,81 @@
 # Pizza Menu — Minecraft 1.7.10 / Forge
 
-Готовый мод находится в `../pizza-menu-1.7.10-0.1.0.jar`. Имя файла сохранено,
-чтобы при обновлении не появлялись дубликаты; внутренняя версия — 0.3.0.
-После замены JAR перезапустите Minecraft. Для /tpd, полной истории игроков
-и длинных команд обновите этот же мод также на сервере.
+Pizza Menu добавляет настраиваемое круговое меню на восемь секторов, горячие клавиши,
+команды, программы, калькулятор и ящик для инструментов. Круговое меню работает
+и при подключении к серверу без Pizza Menu. Для серверных команд, синхронизации
+профилей и серверной обработки ящика установите тот же релиз на сервер и клиенты.
+
+Целевая среда — Minecraft 1.7.10, Forge 10.13.4.1614 и GTNH 2.9.0. Для выбора
+предметов в качестве иконок используется GTNH NEI. Якоря Ender IO и модификаторы
+клавиш Controlling подключаются при наличии этих модов.
+
+## Сборка и разработка
+
+Установите Git и JDK 25, доступный через `JAVA_HOME` или `PATH`. Gradle Wrapper
+запускает Gradle 9.7.1 с JDK 25. GTNHGradle использует JDK 8 для компиляции мода
+и обычного `runClient`. При необходимости Gradle загружает JDK 8 через Foojay.
+Итоговый JAR совместим с Java 8. При первом запуске нужны сеть и доступ к Maven,
+Forge и ресурсам Mojang. IDE открывает корневую папку как Gradle-проект.
+
+```bash
+./gradlew clean build
+./gradlew test
+./gradlew runClient
+```
+
+`build` компилирует мод, проверяет сохранения, протоколы и ресурсы, затем оставляет
+производственный JAR в `build/libs/pizza-menu-1.7.10-<version>.jar`. Именно этот
+JAR устанавливается в игру. Рядом Gradle может создать JAR с классификатором
+`dev` для разработки и `sources` для просмотра исходников. `runClient` запускает
+изолированный клиент с NEI в `run/client/`.
+
+Сборка основана на [GTNH ExampleMod1.7.10 `bd8e416`](https://github.com/GTNewHorizons/ExampleMod1.7.10/tree/bd8e4160b677466de3cfff2c4011a3806fa74942),
+GTNHGradle 2.0.33, RetroFuturaGradle 2.0.5 и MCP stable 12. Команда
+`./gradlew spotlessApply` доступна для отдельного форматирования исходников.
+
+| Зависимость | Версия | Назначение |
+| --- | --- | --- |
+| Minecraft / Forge | 1.7.10 / 10.13.4.1614 | API и среда разработки, подключаемые RetroFuturaGradle |
+| GTNH NotEnoughItems | 2.8.171-GTNH | Необязательная интеграция для выбора иконок. Development JAR для `runClient` из Maven GTNH |
+| CodeChickenCore / CodeChickenLib | 1.4.22 | Транзитивная зависимость NEI. Библиотека CodeChickenLib находится в JAR CodeChickenCore |
+| LWJGL 2 | 2.9.4-nightly-20150209 | Графика и ввод. Версия из конфигурации RetroFuturaGradle |
+| JUnit | 4.13.2 | Проверки `gradlew test` |
+
+## Структура репозитория
+
+- `src/main/java/ru/pizzamenu` — точки входа Forge и пакеты по функциям. Меню, ввод, калькулятор, программы, телепортация, профили, NEI и ящик имеют свои пакеты.
+- `src/main/resources` — метаданные Forge, переводы и ресурсы, которые входят в JAR.
+- `src/test/java` — проверки сохранений, сетевых форматов и релизного JAR.
+- `tools/assets` и `tools/localization` — генераторы и исходные данные для подготовки ресурсов. Gradle собирает готовые ресурсы без запуска этих скриптов.
+- `docs/assets` — референсы и материалы разработки.
+
+Для ручной проверки откройте одиночный мир через `./gradlew runClient`. Откройте Pizza Menu клавишей Tab, выберите иконку из списка NEI и проверьте возврат по Esc. Затем в обычном инвентаре наведите курсор на предмет и нажмите R для открытия рецепта.
+
+## Установка в локальный GTNH
+
+```bash
+./gradlew deployLocal -PmodsDir=/path/to/instance/mods
+```
+
+Можно передать путь через `PIZZA_MENU_MODS_DIR`. Закройте Minecraft перед
+установкой. Задача использует переобфусцированный JAR и заменяет предыдущие
+файлы `pizza-menu-1.7.10-*.jar`, если их `mcmod.info` и класс мода подтверждают
+принадлежность Pizza Menu. При ручной установке удалите предыдущий JAR Pizza Menu
+из папки `mods`, чтобы Forge загрузил одну копию. Каталог `config/pizzamenu`
+содержит пользовательские настройки и данные.
+
+## Версии и релизы
+
+GTNHGradle берёт релизную версию из Git-тега формата `X.Y.Z` без префикса `v`.
+Например, для релиза из готового коммита с версией 0.8.3 создайте и отправьте тег
+`0.8.3`. Версия попадает в Gradle, `Tags.VERSION`, `@Mod`, `mcmod.info` и имя JAR.
+До первого тега применяется `untaggedModVersion` из `gradle.properties` с суффиксом
+`-snapshot`. После релиза GTNHGradle формирует версии следующих коммитов на основе
+ближайшего тега. Для локальной проверки точного номера можно выполнить
+`VERSION=0.8.3 ./gradlew build`.
+
+GitHub Actions собирает и тестирует pull request. Push в `master` или `main`
+создаёт артефакт сборки. Push релизного тега публикует GitHub Release с этим JAR.
 
 ## Круговые меню
 
@@ -149,25 +221,12 @@ Minecraft 1.7.10 в 100 символов; длинная команда откл
 клавиша допускается с предупреждением. Хоткеи не запускают действия в чате
 и других открытых интерфейсах.
 
-## Сохранение, локализация и сборка
+## Сохранение и локализация
 
 Настройки секторов, порядок и активное меню: `config/pizzamenu.properties`.
 Посещения: `config/pizzamenu-visits`. Локальные игроки: `config/pizzamenu-players`.
 Весь интерфейс и ошибки имеют ru_RU и en_US; язык следует настройке Minecraft.
 Пользовательские названия и команды не переводятся.
-
-Из папки проекта: `python build.py`, затем `python check_state.py`.
-Нужны Python 3 и JDK 9+; компиляция с `--release 8` совместима с Java 8.
-Сборка использует настоящие Minecraft/Forge из установленного профиля и переводит
-их API в SRG с помощью SpecialSource 1.8.5. Имена func_* и field_* в исходниках
-являются рабочими SRG-именами Minecraft 1.7.10. Первый запуск скачивает
-SpecialSource с Maven Central. Кэш и классы сборки находятся в системной
-временной папке вне mods, чтобы Forge не загружал их как дубликаты модов.
-Готовый JAR заменяется только после успешной записи и проверки архива.
-
-Проверки покрывают сохранение, миграцию старых секторов, порядок и удаление,
-перестановку, хоткеи, команды, сетевые пакеты, посещения и комплектность ресурсов
-и переводов. Они не заменяют визуальную проверку окна и запуск на реальном сервере.
 
 ????? ????? ?????????? ??????? TravelEntitySpecialRenderer ? updateSelectedTarget ?? Ender IO 2.10.51 ????? ?????????????? ?????????? ???????. ????????? ???????? ? ??????? ???????????; ????????? ????????? ??????????? ????????????????? ????? ?????. ??????????? ??????? ????????? ????????? Ender IO ??? ???????? ???????? (??? ?????? ? ????????? ?????). ?????? ???????? ????????? ?????? ? ??????????.
 
@@ -248,7 +307,7 @@ Calculator/monitor follow-up: a passive calculator can be focused from any point
 
 The error-output row is removed and the window is shorter. Error text appears in the input field, with the original expression preserved separately; clicking the input restores it. Edits also recover the expression rather than editing the error message. The monitor now always uses the same cubical isometric mesh rather than an optional item icon, sits directly on the command block, and the whole header assembly is raised above both editor titles. Header click regions and transition landing positions match the new geometry. Data/expression tests pass; live UI appearance still requires in-game verification.
 
-Decorative calculator item: `pizzamenu:calculator`, registered during pre-initialization. Russian name: Calculator (localized in ru_RU); English: Calculator. It is available in the miscellaneous creative tab and NEI and deliberately has no right-click action, GUI or recipe. The transparent gold/brown/cream texture was generated with the built-in image_gen tool and copied unmodified into `src/main/resources/assets/pizzamenu/textures/items/calculator.png`. The full generation prompt is in `calculator-texture-prompt.txt`. Build and resource/localization checks pass; actual inventory rendering has not been checked in-game.
+Decorative calculator item: `pizzamenu:calculator`, registered during pre-initialization. Russian name: Calculator (localized in ru_RU); English: Calculator. It is available in the miscellaneous creative tab and NEI and deliberately has no right-click action, GUI or recipe. The transparent gold/brown/cream texture was generated with the built-in image_gen tool and copied unmodified into `src/main/resources/assets/pizzamenu/textures/items/calculator.png`. The full generation prompt is in `docs/assets/calculator-texture-prompt.txt`. Build and resource/localization checks pass; actual inventory rendering has not been checked in-game.
 
 Equals preserves stack notation whenever the input contains a stack suffix; the conversion button returns an item count instead. All Cyrillic/Latin c/s variants are case-insensitive. Example: 190 stacks + 29 + 68 = 191 stacks + 33 = 12257 (the remainder is 33, not 31). Fractional remainders remain representable. Plain numeric expressions still display ordinary numbers.
 
@@ -258,7 +317,7 @@ Shift-drag now works in both radial menus. Dragging onto a sector swaps them; dr
 
 The monitor keeps its established placement but uses neutral charcoal/black side and front surfaces, a gray textured top plate and gray bevels matching the supplied reference, rather than green casing. Game input, singleton activation and visual animation still need in-game verification.
 
-Computer texture correction: the exact original 150x150 transparent PNG from the user's attachment is embedded at `assets/pizzamenu/textures/gui/computer.png`, copied byte-for-byte without editing. ProgramVisuals draws that sprite in the header and transition; the procedural computer mesh has been removed. The recipe reference is retained as `recipe-reference.png`.
+Computer texture correction: the exact original 150x150 transparent PNG from the user's attachment is embedded at `assets/pizzamenu/textures/gui/computer.png`, copied byte-for-byte without editing. ProgramVisuals draws that sprite in the header and transition; the procedural computer mesh has been removed. The recipe reference is retained as `docs/assets/recipe-reference.png`.
 
 Calculator shaped recipe (output: one calculator):
 Gold ingot | Glass block | Gold ingot
@@ -269,7 +328,7 @@ The recipe is registered during initialization and is available to ordinary craf
 
 ## 0.5.0: persistent multiplayer player profiles
 
-Install the updated JAR on the GTNH server and on each client. The deployed filename remains `pizza-menu-1.7.10-0.1.0.jar` to replace the existing file without leaving duplicate mod IDs; its internal version is 0.5.0. The code targets the installed Forge/Minecraft 1.7.10 API and Java 8. No client renderer or GUI is loaded from the common/server profile implementation. A full GTNH 2.9 dedicated-server run is still required to validate the pack environment; offline tests alone do not prove full pack compatibility.
+Install the updated JAR on the GTNH server and on each client. This update introduced profile protocol 0.5.0. The code targets Minecraft 1.7.10, Forge and Java 8. No client renderer or GUI is loaded from the common/server profile implementation. A full GTNH 2.9 dedicated-server run is still required to validate the pack environment; offline tests alone do not prove full pack compatibility.
 
 Client config layout:
 `config/pizzamenu/profiles/<scope-key>/<player-UUID>/profile.json`
@@ -296,11 +355,11 @@ Validation: old persistence tests; two-player/two-server scope isolation; non-de
 
 ## 0.6.0: NEI selection, decorative icons and historical player heads
 
-Install this version on server and clients: it adds two item registry entries (`pizzamenu:icon`, 64 metadata variants, and `pizzamenu:player_head`). The deployed JAR filename remains unchanged. Registry/schema migrations retain the calculator and existing menu settings. The profile protocol from 0.5.0 remains supported; an additional, separately negotiated skin-directory protocol uses message IDs 11/12.
+Install this version on server and clients: it adds two item registry entries (`pizzamenu:icon`, 64 metadata variants, and `pizzamenu:player_head`). Registry/schema migrations retain the calculator and existing menu settings. The profile protocol from 0.5.0 remains supported; an additional, separately negotiated skin-directory protocol uses message IDs 11/12.
 
 The optional NEI bridge targets the installed GTNH NEI 2.8.171 API. A highest-priority container input handler selects a copied stack from the item panel, bookmark panel or item-history subpanel and consumes that click before NEI can show recipes/cheat-spawn. Returning to the editor clears NEI's global input focus and search-field focus; command/program editors also clear stray NEI focus while active. Alt bypasses all icon selection so native NEI group expansion and other Alt actions remain available. NEI itself still controls bookmark/history visibility and filtering.
 
-Decorative icons are code-defined 16x16 pixel glyphs in the existing gold/brown/cream palette. `generate-symbols.py` regenerates their PNGs. There are 10 digits, 26 letters and 28 common symbols; localized names are Icon: <short description>. They have no use behavior. The NEI bridge registers separate collapsible groups for all icon metadata variants and the player-head item. Groups are added after NEI finishes loading; variants refresh when the server player directory changes. Head entries replace only this mod's own head-item overrides, not vanilla skulls or another mod's items.
+Decorative icons are code-defined 16x16 pixel glyphs in the existing gold/brown/cream palette. `tools/assets/generate-symbols.py` regenerates their PNGs. There are 10 digits, 26 letters and 28 common symbols; localized names are Icon: <short description>. They have no use behavior. The NEI bridge registers separate collapsible groups for all icon metadata variants and the player-head item. Groups are added after NEI finishes loading; variants refresh when the server player directory changes. Head entries replace only this mod's own head-item overrides, not vanilla skulls or another mod's items.
 
 Server player history now retains the GameProfile textures property/signature when supplied by the server. The new bounded chunked protocol sends that directory without exposing another player's menu/profile settings. The client periodically requests the server history and merges it with observed player names. Head stacks contain their owner UUID/name and texture properties, so menu-icon NBT retains the owner data. Their inventory rendering uses the owner's skin with top/front/side and hat overlay. The command-editor player popup uses native online-player skin locations (respecting skin-provider mods) and correctly samples both 64x32 and 64x64/HD layouts using actual GL texture dimensions. Skin requests retry after failures instead of permanently caching Steve.
 

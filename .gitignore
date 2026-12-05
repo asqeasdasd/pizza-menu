@@ -1,18 +1,24 @@
 # Gradle
-.gradle/
-build/
-out/
-bin/
-.gradle-local/
+/.gradle/
+/.gradle-local/
+/build/
+/out/
+/bin/
+/libs/
+*.local.gradle
+*.local.gradle.kts
+/user.properties
+/.java-version
 
-# Minecraft runtime
-run/
-runs/
-runClient/
-runServer/
-logs/
-crash-reports/
-saves/
+# Minecraft development instances
+/run/
+/runs/
+/.minecraft/
+/logs/
+/crash-reports/
+/saves/
+*.log
+*.log.*
 
 # Java
 *.class
@@ -23,7 +29,7 @@ hs_err_pid*
 replay_pid*
 
 # Gradle wrapper (must be tracked)
-!gradle/wrapper/gradle-wrapper.jar
+!/gradle/wrapper/gradle-wrapper.jar
 
 # IntelliJ IDEA
 .idea/
@@ -66,7 +72,6 @@ secrets.properties
 Thumbs.db
 Desktop.ini
 
-# ForgeGradle / legacy modding
-eclipse/
-.minecraft/
-.caches/
+# Local tooling
+/.serena/
+__pycache__/

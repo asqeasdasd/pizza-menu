@@ -1,0 +1,48 @@
+name: Build tagged JAR
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            25
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build and test
+        run: ./gradlew --build-cache build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pizza-menu-1.7.10-${{ github.ref_name }}
+          path: build/libs/pizza-menu-1.7.10-${{ github.ref_name }}.jar
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pizza-menu-1.7.10-${{ github.ref_name }}
+          path: release
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "release/pizza-menu-1.7.10-${GITHUB_REF_NAME}.jar" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
