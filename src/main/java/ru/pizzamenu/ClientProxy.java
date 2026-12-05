@@ -42,6 +42,7 @@ public class ClientProxy extends CommonProxy {
     public void init() {
         state = new MenuState(new java.io.File(Minecraft.func_71410_x().field_71412_D, "config/pizzamenu.properties"));
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(ModItems.heads,new HeadItemRenderer());
+        NeiBridge.hidePlayerHeads();
         ClientRegistry.registerKeyBinding(OPEN);ClientShares.init();
         FMLCommonHandler.instance().bus().register(this);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ClientAnchors());
