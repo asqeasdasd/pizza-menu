@@ -17,42 +17,42 @@ import net.minecraft.util.ChatComponentText;
 import org.lwjgl.input.Keyboard;
 /** Tick-driven execution on the game thread. Never blocks rendering or sends OS input. */
 public final class MacroRunner {
-    private static List<MacroProgram.Step> steps;
+    private static MacroPlayback playback;
     private static SlotConfig running;
-    private static int position,delay,held,pausedKey,waitingKey;
     private static Object world;
     private static double result;
-    private static boolean ignoreEscape,waitWasDown,inputPaused;
+    private static boolean ignoreEscape;
     public static void dismissCalculator(){ignoreEscape=true;}
     public static double result(){return result;}
     public static void result(double value){result=value;}
     public static void start(SlotConfig slot){
         if(running==slot){stop();return;}stop();Minecraft mc=Minecraft.getMinecraft();
-        try{steps=MacroProgram.compile(slot.program);for(MacroProgram.Step step:steps)if((step.operation.equals("press")||step.operation.equals("hold")||step.operation.equals("waitkey"))&&Keyboard.getKeyIndex(step.value)==0)throw new IllegalArgumentException("Key: "+step.value);}
-        catch(IllegalArgumentException e){mc.thePlayer.addChatMessage(new ChatComponentText(Text.tr("pizzamenu.program.error",e.getMessage())));steps=null;return;}
+        try{List<MacroProgram.Step> steps=MacroProgram.compile(slot.program);for(MacroProgram.Step step:steps)if((step.operation.equals("press")||step.operation.equals("hold")||step.operation.equals("waitkey"))&&Keyboard.getKeyIndex(step.value)==0)throw new IllegalArgumentException("Key: "+step.value);playback=new MacroPlayback(steps);}
+        catch(IllegalArgumentException e){mc.thePlayer.addChatMessage(new ChatComponentText(Text.tr("pizzamenu.program.error",e.getMessage())));return;}
         running=slot;world=mc.theWorld;
     }
-    private static void release(){if(held!=0){KeyBinding.setKeyBindState(held,Keyboard.isCreated()&&Keyboard.isKeyDown(held));held=0;}}
-    public static void stop(){release();steps=null;running=null;position=delay=pausedKey=waitingKey=0;world=null;inputPaused=false;}
+    public static void stop(){
+        if(playback!=null)playback.release(MacroRunner::physicalKeyDown,KeyBinding::setKeyBindState);
+        playback=null;running=null;world=null;
+    }
+
+    private static boolean physicalKeyDown(int key) {
+        return Keyboard.isCreated() && Keyboard.isKeyDown(key);
+    }
     public static void tick(){
-        if(steps==null)return;Minecraft mc=Minecraft.getMinecraft();
+        if(playback==null)return;Minecraft mc=Minecraft.getMinecraft();
         if(!Keyboard.isKeyDown(Keyboard.KEY_ESCAPE))ignoreEscape=false;
         if(mc.thePlayer==null||mc.theWorld!=world||!mc.thePlayer.isEntityAlive()){stop();return;}
         boolean pizzaPaused=MenuControls.paused(),paused=pizzaPaused||!WindowDesk.isInteraction()&&(mc.currentScreen!=null||!mc.inGameHasFocus);
-        if(waitingKey!=0){boolean down=Keyboard.isKeyDown(waitingKey);if(!pizzaPaused&&!inputPaused&&down&&!waitWasDown)waitingKey=0;waitWasDown=down;}
-        if(paused){inputPaused=true;if(held!=0)pausedKey=held;release();return;}
-        inputPaused=false;
-        if(Keyboard.isKeyDown(Keyboard.KEY_ESCAPE)&&!ignoreEscape){stop();return;}
-        if(waitingKey!=0)return;
-        if(pausedKey!=0){if(delay>0){held=pausedKey;KeyBinding.setKeyBindState(held,true);}pausedKey=0;}
-        if(delay>0){delay--;if(delay>0)return;release();}
-        if(position>=steps.size()){stop();return;}
-        MacroProgram.Step step=steps.get(position++);String value=expand(step.value);delay=step.ticks;
+        if(!paused&&Keyboard.isKeyDown(Keyboard.KEY_ESCAPE)&&!ignoreEscape){stop();return;}
+        MacroProgram.Step step = playback.advance(pizzaPaused,paused,MacroRunner::physicalKeyDown,KeyBinding::setKeyBindState);
+        if(step==null){if(playback.finished())stop();return;}
+        String value=expand(step.value);
         try{
-            if(step.operation.equals("waitkey")){waitingKey=Keyboard.getKeyIndex(value);waitWasDown=Keyboard.isKeyDown(waitingKey);}
-            else if(step.operation.equals("if")){if(!MacroCondition.evaluate(value,new MacroCondition.Context(){public boolean key(String n){int k=Keyboard.getKeyIndex(n);return k>0&&Keyboard.isKeyDown(k);}public double number(String n){if(n.equals("result"))return result;if(n.equals("x"))return mc.thePlayer.posX;if(n.equals("y"))return mc.thePlayer.posY;if(n.equals("z"))return mc.thePlayer.posZ;if(n.equals("dim"))return mc.thePlayer.dimension;if(n.equals("health"))return mc.thePlayer.getHealth();if(n.equals("food"))return mc.thePlayer.getFoodStats().getFoodLevel();return mc.thePlayer.inventory.currentItem+1;}}))position+=step.jump;}
-            else if(step.operation.equals("jump"))position+=step.jump;
-            else if(step.operation.equals("again"))position-=Integer.parseInt(value);
+            if(step.operation.equals("waitkey")){int key=Keyboard.getKeyIndex(value);playback.waitForKey(key,physicalKeyDown(key));}
+            else if(step.operation.equals("if")){if(!MacroCondition.evaluate(value,new MacroCondition.Context(){public boolean key(String n){int k=Keyboard.getKeyIndex(n);return k>0&&Keyboard.isKeyDown(k);}public double number(String n){if(n.equals("result"))return result;if(n.equals("x"))return mc.thePlayer.posX;if(n.equals("y"))return mc.thePlayer.posY;if(n.equals("z"))return mc.thePlayer.posZ;if(n.equals("dim"))return mc.thePlayer.dimension;if(n.equals("health"))return mc.thePlayer.getHealth();if(n.equals("food"))return mc.thePlayer.getFoodStats().getFoodLevel();return mc.thePlayer.inventory.currentItem+1;}}))playback.jump(step.jump);}
+            else if(step.operation.equals("jump"))playback.jump(step.jump);
+            else if(step.operation.equals("again"))playback.jump(-Integer.parseInt(value));
             else if(step.operation.equals("calc"))result=CalculatorMath.evaluate(value);
             else if(step.operation.equals("calculator"))WindowDesk.openCalculator(value);
             else if(step.operation.equals("display"))HudDisplay.configure(value);
@@ -62,7 +62,7 @@ public final class MacroRunner {
             else if(step.operation.equals("message"))mc.thePlayer.addChatMessage(new ChatComponentText(value));
             else if(step.operation.equals("slot"))mc.thePlayer.inventory.currentItem=Integer.parseInt(value)-1;
             else if(step.operation.equals("press")||step.operation.equals("hold")){
-                held=Keyboard.getKeyIndex(value);KeyBinding.setKeyBindState(held,true);KeyBinding.onTick(held);
+                int key=Keyboard.getKeyIndex(value);playback.hold(key);KeyBinding.setKeyBindState(key,true);KeyBinding.onTick(key);
             }else if(step.operation.equals("click")){
                 java.lang.reflect.Method click=cpw.mods.fml.relauncher.ReflectionHelper.findMethod(Minecraft.class,mc,new String[]{step.value.equals("left")?"clickMouse":"rightClickMouse",step.value.equals("left")?"func_147116_af":"func_147121_ag"});click.invoke(mc);
             }

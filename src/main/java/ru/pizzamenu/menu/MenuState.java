@@ -74,21 +74,13 @@ public final class MenuState {
     }
     public void move(int menu,int source,int destination,boolean insert) {
         int[] shown=visible(menu);
-        java.util.List<Integer> ids=new java.util.ArrayList<Integer>();
-        for(int id:shown) ids.add(id);
-        if(!ids.contains(source)) return;
-        if(insert) {
-            if(destination<0||destination>ids.size()) return;
-            int original=ids.indexOf(source); ids.remove(original);
-            if(destination>original) destination--;
-            ids.add(destination,source);
-        } else {
-            if(destination<0||destination>=ids.size()) return;
-            int target=ids.get(destination); if(target==source) return;
-            int original=ids.indexOf(source);
-            ids.set(original,target); ids.set(destination,source);
+        if (destination < 0 || destination >= shown.length + (insert ? 1 : 0)) return;
+        int original = -1;
+        for (int i = 0; i < shown.length; i++) {
+            if (shown[i] == source) original = i;
         }
-        int at=0; for(int id:ids) order[menu][at++]=id;
+        if (original < 0 || !insert && destination == original) return;
+        int at=0; for(int id:Reorder.move(shown, source, destination, insert)) order[menu][at++]=id;
         for(int id=0;id<12;id++) if(deleted[menu][id]) order[menu][at++]=id;
         save();
     }
@@ -192,11 +184,11 @@ public final class MenuState {
             } catch (AtomicMoveNotSupportedException e) {
                 Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
             }
-            if(listener!=null)listener.run();
         } catch (IOException e) {
             LogManager.getLogger("PizzaMenu").warn("Cannot save menu preferences", e);
         } finally {
             if (temporary != null) try { Files.deleteIfExists(temporary); } catch (IOException ignored) { }
+            if (listener != null) listener.run();
         }
     }
 }

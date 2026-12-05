@@ -19,6 +19,8 @@ import java.util.Base64;
 
 public final class MenuStyle extends Gui {
     public static final int GOLD = 0xffb58a39, TEXT = 0xfff1dcaa;
+    private static final int MAX_ICON_TEXT = 256 * 1024;
+    private static final int MAX_ICON_NBT = 2 * 1024 * 1024;
     private static final RenderItem ITEMS = new RenderItem();
     private static final ResourceLocation ANCHOR = new ResourceLocation("pizzamenu", "textures/gui/travel_anchor.png");
     private static final java.util.Map<String,ItemStack> ICON_CACHE = new java.util.LinkedHashMap<String,ItemStack>(128,.75f,true) {
@@ -77,15 +79,20 @@ public final class MenuStyle extends Gui {
         if (stack == null) { lock(cx, cy, scale); return; }
         if(ToolboxData.isBox(stack)&&stack.getItem()!=ModItems.toolbox)stack=ToolboxColors.icon(stack);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS); GL11.glPushMatrix();
-        RenderHelper.enableGUIStandardItemLighting();
-        GL11.glEnable(GL11.GL_DEPTH_TEST); GL11.glDepthMask(true);
-        GL11.glEnable(GL11.GL_NORMALIZE); GL11.glEnable(org.lwjgl.opengl.GL12.GL_RESCALE_NORMAL);
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,240,240);
-        GL11.glTranslatef(cx - 8 * scale, cy - 8 * scale, 100); GL11.glScalef(scale, scale, 1);
-        GL11.glColor4f(1, 1, 1, 1);
-        if(stack.getTagCompound()!=null&&stack.getTagCompound().hasKey("PizzaUUID")&&PlayerHeads.record(stack)!=null)new HeadItemRenderer().renderItem(net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY,stack);
-        else ITEMS.renderItemAndEffectIntoGUI(mc().fontRenderer, mc().getTextureManager(), stack, 0, 0);
-        RenderHelper.disableStandardItemLighting(); GL11.glPopMatrix(); GL11.glPopAttrib();
+        try {
+            RenderHelper.enableGUIStandardItemLighting();
+            GL11.glEnable(GL11.GL_DEPTH_TEST); GL11.glDepthMask(true);
+            GL11.glEnable(GL11.GL_NORMALIZE); GL11.glEnable(org.lwjgl.opengl.GL12.GL_RESCALE_NORMAL);
+            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,240,240);
+            GL11.glTranslatef(cx - 8 * scale, cy - 8 * scale, 100); GL11.glScalef(scale, scale, 1);
+            GL11.glColor4f(1, 1, 1, 1);
+            if(stack.getTagCompound()!=null&&stack.getTagCompound().hasKey("PizzaUUID")&&PlayerHeads.record(stack)!=null)new HeadItemRenderer().renderItem(net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY,stack);
+            else ITEMS.renderItemAndEffectIntoGUI(mc().fontRenderer, mc().getTextureManager(), stack, 0, 0);
+        } finally {
+            RenderHelper.disableStandardItemLighting();
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+        }
         // Item renderers (including modded TESRs) can write depth at GUI z=100.
         // Never let that depth occlude a subsequently drawn modal panel.
         GL11.glDepthMask(true);
@@ -120,13 +127,13 @@ public final class MenuStyle extends Gui {
         catch (Exception e) { return ""; }
     }
     public static ItemStack decode(String value) {
-        if (value == null || value.isEmpty()) return null;
+        if (value == null || value.isEmpty() || value.length() > MAX_ICON_TEXT) return null;
         if (ICON_CACHE.containsKey(value)) return ICON_CACHE.get(value);
         try {
-            ItemStack item=ItemStack.loadItemStackFromNBT(CompressedStreamTools.func_152457_a(Base64.getDecoder().decode(value), NBTSizeTracker.field_152451_a));
+            ItemStack item=ItemStack.loadItemStackFromNBT(CompressedStreamTools.func_152457_a(Base64.getDecoder().decode(value), new NBTSizeTracker(MAX_ICON_NBT)));
             ICON_CACHE.put(value,item); return item;
         }
-        catch (Exception e) { return null; }
+        catch (java.io.IOException | RuntimeException e) { ICON_CACHE.put(value,null); return null; }
     }
     public static String trim(String s, int width) {
         return mc().fontRenderer.trimStringToWidth(s, Math.max(6, width));

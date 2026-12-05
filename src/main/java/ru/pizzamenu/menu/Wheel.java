@@ -51,14 +51,16 @@ public final class Wheel {
         double cx=x+Math.cos(a)*shift, cy=y+Math.sin(a)*shift;
         double outer=radius+hover*1.5, inner=radius*.25;
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
-        GL11.glDisable(GL11.GL_TEXTURE_2D); GL11.glDisable(GL11.GL_CULL_FACE);
-        GL11.glDisable(GL11.GL_LIGHTING); GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        band(cx,cy,inner,outer,a-step/2+GAP,a+step/2-GAP, selected ? 0xffddbb69 : 0xff987336);
-        band(cx,cy,inner+1,outer-1,a-step/2+GAP+.007,a+step/2-GAP-.007,
-                !enabled ? (hover>.1 ? 0xf0332c21 : 0xee181611) : hover>.1 ? 0xf05a472a : 0xee30271b);
-        // Short pixel-like alternating edge marks evoke the tiled reference panel.
-        GL11.glPopAttrib();
+        try {
+            GL11.glDisable(GL11.GL_TEXTURE_2D); GL11.glDisable(GL11.GL_CULL_FACE);
+            GL11.glDisable(GL11.GL_LIGHTING); GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            band(cx,cy,inner,outer,a-step/2+GAP,a+step/2-GAP, selected ? 0xffddbb69 : 0xff987336);
+            band(cx,cy,inner+1,outer-1,a-step/2+GAP+.007,a+step/2-GAP-.007,
+                    !enabled ? (hover>.1 ? 0xf0332c21 : 0xee181611) : hover>.1 ? 0xf05a472a : 0xee30271b);
+        } finally {
+            GL11.glPopAttrib();
+        }
     }
     private static void band(double x,double y,double inner,double outer,double start,double end,int color) {
         GL11.glColor4f((color>>16&255)/255f,(color>>8&255)/255f,(color&255)/255f,(color>>>24)/255f);

@@ -133,7 +133,7 @@ public final class CalculatorScreen extends GuiScreen {
         boolean title=header(x,y);activate(parent);if(title)headerClick(x,y);
     }
     void resizeFor(int width,int height){
-        if(width==width&&height==height)return;
+        if(this.width==width&&this.height==height)return;
         boolean repeats=Keyboard.areRepeatEventsEnabled();setWorldAndResolution(net.minecraft.client.Minecraft.getMinecraft(),width,height);
         Keyboard.enableRepeatEvents(repeats);expression.setFocused(false);
     }

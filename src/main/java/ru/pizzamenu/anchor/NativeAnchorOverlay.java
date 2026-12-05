@@ -57,13 +57,14 @@ final class NativeAnchorOverlay {
             camera.invoke(controller,event);
             map.clear();show.set(controller,true);enabled.set(controller,true);onBlock.set(controller,null);
             Map<Object,AnchorInfo> targets=new LinkedHashMap<Object,AnchorInfo>();
+            List<TileEntity> visibleTiles = new ArrayList<>();
             Object heldSource=source.invoke(controller,mc.thePlayer,false);
             int range=heldSource==null?blockRange:((Number)heldSource.getClass().getMethod("getMaxDistanceTravelledSq").invoke(heldSource)).intValue();
             for(AnchorInfo info:allowed){
                 TileEntity tile=mc.theWorld.getTileEntity(info.x,info.y,info.z);
                 if(!tileClass.isInstance(tile)||!Boolean.TRUE.equals(visible.invoke(tile))||!Boolean.TRUE.equals(canSee.invoke(tile,mc.thePlayer)))continue;
                 if(mc.thePlayer.getDistanceSq(info.x+.5,info.y+.5,info.z+.5)>range)continue;
-                Object coord=coordinate.newInstance(info.x,info.y,info.z);targets.put(coord,info);map.put(coord,-1f);
+                Object coord=coordinate.newInstance(info.x,info.y,info.z);targets.put(coord,info);map.put(coord,-1f);visibleTiles.add(tile);
             }
             select.invoke(controller,mc.thePlayer);
             Object chosen=selected.get(controller);
@@ -71,15 +72,17 @@ final class NativeAnchorOverlay {
             double x=view.lastTickPosX+(view.posX-view.lastTickPosX)*event.partialTicks;
             double y=view.lastTickPosY+(view.posY-view.lastTickPosY)*event.partialTicks;
             double z=view.lastTickPosZ+(view.posZ-view.lastTickPosZ)*event.partialTicks;
-            for(AnchorInfo info:targets.values()){
-                TileEntity tile=mc.theWorld.getTileEntity(info.x,info.y,info.z);
-                render.invoke(renderer,tile,info.x-x,info.y-y,info.z-z,event.partialTicks);
+            for(TileEntity tile:visibleTiles){
+                render.invoke(renderer,tile,tile.xCoord-x,tile.yCoord-y,tile.zCoord-z,event.partialTicks);
             }
             return targets.get(chosen);
         }finally{
-            map.clear();map.putAll(saved);show.set(controller,oldShow);enabled.set(controller,oldEnabled);
-            onBlock.set(controller,oldBlock);selected.set(controller,oldSelected);
-            GL11.glPopMatrix();GL11.glPopAttrib();
+            try {
+                map.clear();map.putAll(saved);show.set(controller,oldShow);enabled.set(controller,oldEnabled);
+                onBlock.set(controller,oldBlock);selected.set(controller,oldSelected);
+            } finally {
+                GL11.glPopMatrix();GL11.glPopAttrib();
+            }
         }
     }
 }

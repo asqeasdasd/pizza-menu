@@ -37,7 +37,23 @@ public class IconPickerScreen extends GuiContainer {
         MenuStyle.centered(error.isEmpty()?Text.tr("pizzamenu.back"):MenuStyle.trim(error,190),guiLeft+105,guiTop+160,0xffc6ac74);
     }
     @Override public void initGui(){super.initGui();NeiBridge.install();playerSearch=new net.minecraft.client.gui.GuiTextField(fontRendererObj,guiLeft+10,guiTop+60,190,18);playerSearch.setMaxStringLength(16);ClientPlayerDirectory.request();}
-    private java.util.List<PlayerRecord> filtered(){java.util.List<PlayerRecord> result=new java.util.ArrayList<PlayerRecord>();String filter=playerSearch==null?"":playerSearch.getText().toLowerCase(java.util.Locale.ROOT);for(PlayerRecord player:ClientPlayerDirectory.players())if(player.name.toLowerCase(java.util.Locale.ROOT).contains(filter))result.add(player);return result;}
+    private java.util.List<PlayerRecord> lastRoster;
+    private java.util.List<PlayerRecord> matchingPlayers;
+    private String lastFilter;
+
+    private java.util.List<PlayerRecord> filtered() {
+        java.util.List<PlayerRecord> roster = ClientPlayerDirectory.players();
+        String filter = playerSearch == null ? "" : playerSearch.getText().toLowerCase(java.util.Locale.ROOT);
+        if (lastRoster != roster || !filter.equals(lastFilter)) {
+            matchingPlayers = new java.util.ArrayList<>();
+            for (PlayerRecord player : roster) {
+                if (player.name.toLowerCase(java.util.Locale.ROOT).contains(filter)) matchingPlayers.add(player);
+            }
+            lastRoster = roster;
+            lastFilter = filter;
+        }
+        return matchingPlayers;
+    }
     private void head(PlayerRecord player){if(NeiBridge.alt())return;((IconReceiver)parent).icon(PlayerHeads.stack(player));finish();}
     public boolean headClick(int x,int y){
         if(NeiBridge.alt())return false;playerSearch.mouseClicked(x,y,0);

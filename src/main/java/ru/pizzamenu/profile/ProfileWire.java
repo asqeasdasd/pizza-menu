@@ -42,13 +42,12 @@ public final class ProfileWire {
         public void toBytes(ByteBuf b){b.writeLong(token);b.writeInt(kind);b.writeLong(revision);b.writeInt(index);b.writeInt(count);writePart(b,bytes);}
     }
     public static final class QueryHandler implements IMessageHandler<Query,IMessage>{
-        public IMessage onMessage(Query message,MessageContext context){final EntityPlayerMP player=context.getServerHandler().playerEntity;ServerBridge.enqueue(()->{
+        public IMessage onMessage(Query message,MessageContext context){final EntityPlayerMP player=context.getServerHandler().playerEntity;ServerBridge.enqueue(player,()->{
             try{reply(player,message.token,0,ServerProfiles.get(player.getUniqueID().toString()));}catch(IOException|IllegalArgumentException e){reply(player,message.token,2,null);}
         });return null;}
     }
     public static final class SaveHandler implements IMessageHandler<Save,IMessage>{
-        public IMessage onMessage(Save message,MessageContext context){final EntityPlayerMP player=context.getServerHandler().playerEntity;ServerBridge.enqueue(()->{
-            if(!net.minecraft.server.MinecraftServer.getServer().getConfigurationManager().playerEntityList.contains(player))return;
+        public IMessage onMessage(Save message,MessageContext context){final EntityPlayerMP player=context.getServerHandler().playerEntity;ServerBridge.enqueue(player,()->{
             String uuid=player.getUniqueID().toString();
             try{
                 Upload upload=uploads.get(uuid);if(upload==null||upload.token!=message.token){upload=new Upload(message.token,message.count);uploads.put(uuid,upload);}

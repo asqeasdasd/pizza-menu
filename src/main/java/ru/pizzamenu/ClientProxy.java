@@ -40,33 +40,84 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 public class ClientProxy extends CommonProxy {
-    @Override public void shareFeatures(boolean supported){ShareWire.supported=supported;}
     @Override public void share(ShareWire.Packet packet){ClientShares.accept(packet);}
-    @Override public void toolboxFeatures(boolean supported){ToolboxWire.supported=supported;}
     public static final KeyBinding OPEN = new KeyBinding("key.pizzamenu.open", Keyboard.KEY_TAB, "key.categories.pizzamenu");
     public static MenuState state;
     private boolean wasDown;
     private final boolean[] hotkeysDown = new boolean[104];
-    private final ConnectionCapabilities capabilities=new ConnectionCapabilities();
-    private void publishCapabilities(){ServerBridge.serverAvailable=capabilities.commands();AnchorWire.supported=capabilities.anchors();}
-    @Override public void skinFeatures(boolean supported){PlayerSkinsWire.supported=supported;}
-    @Override public void profileFeatures(boolean supported){ProfileWire.supported=supported;}
+    private final java.util.Queue<Runnable> connectionEvents = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private net.minecraft.network.NetworkManager connection;
+    private ConnectionCapabilities pendingCapabilities = ConnectionCapabilities.NONE;
+
+    @Override public void negotiated(ConnectionCapabilities features) {
+        connectionEvents.add(() -> pendingCapabilities = features);
+    }
+
+    private void publishCapabilities(ConnectionCapabilities features) {
+        ServerBridge.serverAvailable = features.commands;
+        AnchorWire.supported = features.anchors;
+        DimensionAccessWire.supported = features.dimensions;
+        ProfileWire.supported = features.profiles;
+        PlayerSkinsWire.supported = features.skins;
+        ShareWire.supported = features.shares;
+        ToolboxWire.supported = features.toolbox;
+    }
     @Override public void profile(ProfileWire.Reply reply){ClientProfiles.accept(reply);}
     @Override public void calculator(String expression){WindowDesk.openCalculator(expression);}
-    @Override public void dimensionFeatures(boolean supported){DimensionAccessWire.supported=supported;}
-    @Override public void dimensionAccess(DimensionAccessWire.Reply reply){ClientVisits.accept(reply);}
-    @Override public void remoteFeatures(boolean available){capabilities.commandSupport(available);publishCapabilities();}
-    @Override public void roster(long token,java.util.List<PlayerRecord> players){ClientPlayerDirectory.accept(token,players);}
-    @Override public void anchorFeatures(boolean supported){capabilities.anchorSupport(supported);publishCapabilities();}
-    @Override public void anchors(AnchorWire.Reply reply){ClientAnchors.accept(reply);}
-    @SubscribeEvent public void connected(cpw.mods.fml.common.network.FMLNetworkEvent.ClientConnectedToServerEvent event){
-        capabilities.connected(event.isLocal,event.isLocal&&cpw.mods.fml.common.Loader.isModLoaded("EnderIO"));publishCapabilities();
-        ClientProfiles.requestReset();
-        if(event.isLocal){ProfileWire.supported=true;PlayerSkinsWire.supported=true;ShareWire.supported=true;ToolboxWire.supported=true;}
-        ClientAnchors.reset();ClientPlayerDirectory.reset();ClientVisits.resetAccess();MacroRunner.stop();HudDisplay.clear();WindowDesk.clear();
-        org.apache.logging.log4j.LogManager.getLogger("PizzaMenu").info("Connection features: local={}, commands={}, anchors={}",event.isLocal,ServerBridge.serverAvailable,AnchorWire.supported);
+    @Override public void dimensionAccess(net.minecraft.network.INetHandler sender, DimensionAccessWire.Reply reply) {
+        connectionEvents.add(() -> {
+            if (isCurrentConnection(sender)) ClientVisits.accept(reply);
+        });
     }
-    @SubscribeEvent public void disconnected(cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent event){ClientShares.cancel();ShareWire.supported=false;ToolboxWire.supported=false;ClientProfiles.requestReset();ProfileWire.supported=false;DimensionAccessWire.supported=false;capabilities.disconnected();publishCapabilities();ClientAnchors.reset();ClientPlayerDirectory.reset();ClientVisits.resetAccess();MacroRunner.stop();HudDisplay.clear();WindowDesk.clear();}
+    @Override public void playerSkins(net.minecraft.network.INetHandler sender, PlayerSkinsWire.Reply reply) {
+        connectionEvents.add(() -> {
+            if (isCurrentConnection(sender)) ClientPlayerDirectory.acceptSkins(reply);
+        });
+    }
+
+    private boolean isCurrentConnection(net.minecraft.network.INetHandler sender) {
+        net.minecraft.client.network.NetHandlerPlayClient handler = Minecraft.getMinecraft().getNetHandler();
+        return handler != null && sender == handler && handler.getNetworkManager() == connection;
+    }
+
+    @Override public void roster(long token,java.util.List<PlayerRecord> players){ClientPlayerDirectory.accept(token,players);}
+    @Override public void anchors(AnchorWire.Reply reply){ClientAnchors.accept(reply);}
+    @SubscribeEvent public void connected(cpw.mods.fml.common.network.FMLNetworkEvent.ClientConnectedToServerEvent event) {
+        connectionEvents.add(() -> {
+            connection = event.manager;
+            resetClientSession();
+            if (event.isLocal) {
+                publishCapabilities(ConnectionCapabilities.integrated(cpw.mods.fml.common.Loader.isModLoaded("EnderIO")));
+            } else {
+                publishCapabilities("MODDED".equals(event.connectionType) ? pendingCapabilities : ConnectionCapabilities.NONE);
+            }
+            pendingCapabilities = ConnectionCapabilities.NONE;
+        });
+    }
+
+    @SubscribeEvent public void disconnected(cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
+        connectionEvents.add(() -> {
+            if (connection != event.manager) {
+                if (connection == null) pendingCapabilities = ConnectionCapabilities.NONE;
+                return;
+            }
+            connection = null;
+            publishCapabilities(ConnectionCapabilities.NONE);
+            resetClientSession();
+        });
+    }
+
+    private void resetClientSession() {
+        ClientShares.cancel();
+        ClientAnchors.reset();
+        ClientPlayerDirectory.reset();
+        ru.pizzamenu.player.PlayerHeads.reset();
+        ClientVisits.resetAccess();
+        MacroRunner.stop();
+        HudDisplay.clear();
+        WindowDesk.clear();
+        ClientProfiles.disconnect();
+    }
 
     @Override
     public void init() {
@@ -89,46 +140,38 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent
     public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        int key = OPEN.getKeyCode();
-        boolean down = key < 0 ? Mouse.isCreated() && Mouse.isButtonDown(key + 100)
-                : key > 0 && key < Keyboard.KEYBOARD_SIZE && Keyboard.isCreated() && Keyboard.isKeyDown(key);
         Minecraft mc = Minecraft.getMinecraft();
-        if(mc.thePlayer!=null&&mc.theWorld!=null&&mc.getIntegratedServer()!=null&&mc.getIntegratedServer().isServerRunning()){
-            DimensionAccessWire.supported=true;capabilities.connected(true,cpw.mods.fml.common.Loader.isModLoaded("EnderIO"));publishCapabilities();
-        }
+        Runnable transition;
+        while ((transition = connectionEvents.poll()) != null) transition.run();
+        if (!isCurrentConnection(mc.getNetHandler())) return;
         ClientProfiles.tick();
-        key=OPEN.getKeyCode();down=key<0?Mouse.isCreated()&&Mouse.isButtonDown(key+100):key>0&&key<Keyboard.KEYBOARD_SIZE&&Keyboard.isCreated()&&Keyboard.isKeyDown(key);
+        int key = OPEN.getKeyCode();
+        boolean down = key<0?Mouse.isCreated()&&Mouse.isButtonDown(key+100):key>0&&key<Keyboard.KEYBOARD_SIZE&&Keyboard.isCreated()&&Keyboard.isKeyDown(key);
         down=down&&HotkeyModifiers.current(key)==HotkeyModifiers.binding(OPEN);
-        if(down&&!wasDown&&(MenuControls.isMenu(mc.currentScreen)||WindowDesk.overMenu()||ClientAnchors.active())){MenuControls.closeAll();wasDown=true;return;}
+        boolean closing = down && !wasDown && (MenuControls.isMenu(mc.currentScreen) || WindowDesk.overMenu() || ClientAnchors.active());
+        if (closing) MenuControls.closeAll();
         ClientVisits.tick();
         ClientPlayerDirectory.tick();
+        ru.pizzamenu.player.PlayerHeads.tick();
         NeiBridge.tick();ToolboxItemRenderer.tick();
         ClientAnchors.tick();
         MacroRunner.tick();
         HudDisplay.tick();
         WindowDesk.tick();
         ClientShares.tick();
-        if(!ClientProfiles.ready()||ClientAnchors.active()){
-            wasDown=down;
-            for(int i=0;i<hotkeysDown.length;i++){
-                SlotConfig slot=i<96?(state.deleted(i/12,i%12)?null:state.slot(i/12,i%12,false)):state.slot(0,i-96,true);
-                int bind=slot==null?0:slot.hotkey;
-                hotkeysDown[i]=bind>0&&bind<Keyboard.KEYBOARD_SIZE&&Keyboard.isCreated()&&Keyboard.isKeyDown(bind)&&HotkeyModifiers.current(bind)==slot.hotkeyModifiers;
-            }
-            return;
-        }
+        boolean acceptsHotkeys = !closing && ClientProfiles.ready() && !ClientAnchors.active();
         for (int i = 0; i < hotkeysDown.length; i++) {
             SlotConfig slot = i < 96 ? (state.deleted(i/12,i%12)?null:state.slot(i / 12, i % 12, false)) : state.slot(0, i - 96, true);
             int bind = slot == null ? 0 : slot.hotkey;
             boolean pressed = bind > 0 && bind < Keyboard.KEYBOARD_SIZE && Keyboard.isCreated() && Keyboard.isKeyDown(bind)
                 && HotkeyModifiers.current(bind)==slot.hotkeyModifiers;
-            if (pressed && !hotkeysDown[i] && mc.currentScreen == null && mc.inGameHasFocus && mc.thePlayer != null) {
+            if (acceptsHotkeys && pressed && !hotkeysDown[i] && mc.currentScreen == null && mc.inGameHasFocus && mc.thePlayer != null) {
                 if (i < 96) SectorActions.activate(slot);
                 else state.switchMenu(i - 96);
             }
             hotkeysDown[i] = pressed;
         }
-        if (!ClientAnchors.active() && down && !wasDown && mc.theWorld != null && mc.thePlayer != null
+        if (acceptsHotkeys && down && !wasDown && mc.theWorld != null && mc.thePlayer != null
                 && mc.currentScreen == null && mc.inGameHasFocus) {
             mc.displayGuiScreen(new PizzaMenuScreen());
         }

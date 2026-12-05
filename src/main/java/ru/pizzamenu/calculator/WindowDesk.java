@@ -25,7 +25,13 @@ public final class WindowDesk {
     static void restore(GuiScreen parent){
         Minecraft mc=Minecraft.getMinecraft();
         if(parent==null){mc.displayGuiScreen(null);return;}
-        if(mc.currentScreen!=null)mc.currentScreen.onGuiClosed();mc.currentScreen=parent;mc.inGameHasFocus=false;Mouse.setGrabbed(false);
+        GuiScreen overlay = mc.currentScreen;
+        if (overlay != null) {
+            overlay.onGuiClosed();
+            if (parent.width != overlay.width || parent.height != overlay.height)
+                parent.setWorldAndResolution(mc,overlay.width,overlay.height);
+        }
+        mc.currentScreen=parent;mc.inGameHasFocus=false;Mouse.setGrabbed(false);
     }
     private static int mouseX(GuiScreen gui){return Mouse.getX()*gui.width/Minecraft.getMinecraft().displayWidth;}
     private static int mouseY(GuiScreen gui){return gui.height-Mouse.getY()*gui.height/Minecraft.getMinecraft().displayHeight-1;}
@@ -37,7 +43,12 @@ public final class WindowDesk {
     }
     public static void keep(CalculatorScreen calculator){background=calculator;WindowDesk.calculator=calculator;world=Minecraft.getMinecraft().theWorld;}
     public static void remove(CalculatorScreen calculator){if(background==calculator)background=null;if(WindowDesk.calculator==calculator)WindowDesk.calculator=null;}
-    public static void clear(){background=null;calculator=null;world=null;}
+    public static void clear(){
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.currentScreen instanceof Desktop || mc.currentScreen == calculator && calculator != null)
+            mc.displayGuiScreen(null);
+        background=null;calculator=null;world=null;
+    }
     public static void tick(){
         Minecraft mc=Minecraft.getMinecraft();
         if(mc.theWorld==null||world!=null&&world!=mc.theWorld){clear();return;}

@@ -9,7 +9,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 public final class ProgrammingBookScreen extends GuiScreen {
-    private final ProgrammingEditorScreen parent;private int left,top,width,height,page,next;private long flip;
+    private final ProgrammingEditorScreen parent;private int left,top,panelWidth,panelHeight,page,next;private long flip;
     private final java.util.List<InstructionHit> instructions=new java.util.ArrayList<InstructionHit>();
     private long copiedUntil;
     private static final class InstructionHit {
@@ -28,46 +28,46 @@ public final class ProgrammingBookScreen extends GuiScreen {
         "display 180 44 6\ncalc 2^10\ndisplay text {result}",
         "display 180 44 6\ntimer 60s"};
     public ProgrammingBookScreen(ProgrammingEditorScreen parent){this.parent=parent;}
-    public void initGui(){width=Math.min(440,width-16);height=Math.min(256,height-20);left=(width-width)/2;top=(height-height)/2;}
+    public void initGui(){panelWidth=Math.min(440,width-16);panelHeight=Math.min(256,height-20);left=(width-panelWidth)/2;top=(height-panelHeight)/2;}
     public void drawScreen(int mx,int my,float partial){
         instructions.clear();
         parent.drawScreen(-100,-100,partial);MenuStyle.overlay(width,height,0xb0080705);
-        MenuStyle.rect(left-3,top-3,width+6,height+6,0xff65482d);MenuStyle.rect(left-2,top-2,width+4,height+4,MenuStyle.GOLD);
-        int half=width/2;float progress=flip==0?0:Math.min(1,(System.nanoTime()-flip)/420000000f);
+        MenuStyle.rect(left-3,top-3,panelWidth+6,panelHeight+6,0xff65482d);MenuStyle.rect(left-2,top-2,panelWidth+4,panelHeight+4,MenuStyle.GOLD);
+        int half=panelWidth/2;float progress=flip==0?0:Math.min(1,(System.nanoTime()-flip)/420000000f);
         int shown=flip!=0&&progress>.5f?next:page;
-        drawPage(shown*2,left,half,mx,my);drawPage(shown*2+1,left+half,width-half,mx,my);
-        MenuStyle.rect(left+half-2,top,4,height,0xff8f744e);
+        drawPage(shown*2,left,half,mx,my);drawPage(shown*2+1,left+half,panelWidth-half,mx,my);
+        MenuStyle.rect(left+half-2,top,4,panelHeight,0xff8f744e);
         if(flip!=0){
             boolean forward=next>page;
             float cosine=(float)Math.cos(progress*Math.PI),span=Math.abs(cosine)*(half-2);
             int direction=(forward?1:-1)*(cosine>=0?1:-1);
             int shadowWidth=(int)(span+8);
-            MenuStyle.rect(direction>0?left+half:left+half-shadowWidth,top+3,shadowWidth,height-6,0x30564126);
+            MenuStyle.rect(direction>0?left+half:left+half-shadowWidth,top+3,shadowWidth,panelHeight-6,0x30564126);
             GL11.glPushMatrix();GL11.glTranslatef(left+half,0,0);GL11.glScalef(Math.max(.012f,Math.abs(cosine)),1,1);
             int leafIndex=progress<.5f?(forward?page*2+1:page*2):(forward?next*2:next*2+1);
             drawPage(leafIndex,direction>0?0:-half,half,-100,-100);
             for(int strip=0;strip<14;strip++){
                 int shade=(int)(Math.sin(progress*Math.PI)*(12+strip*3));
                 int xx=direction>0?strip*half/14:-half+strip*half/14;
-                MenuStyle.rect(xx,top+2,half/14+1,height-4,(shade<<24)|0x604522);
+                MenuStyle.rect(xx,top+2,half/14+1,panelHeight-4,(shade<<24)|0x604522);
             }
             GL11.glPopMatrix();
             int curl=(int)(Math.sin(progress*Math.PI)*7);
-            MenuStyle.rect(left+half+direction*(int)span-(direction<0?2:0),top+curl,2,height-curl*2,0xffb69a6d);
+            MenuStyle.rect(left+half+direction*(int)span-(direction<0?2:0),top+curl,2,panelHeight-curl*2,0xffb69a6d);
             if(progress>=1){page=next;flip=0;}
         }
         // Draw controls last, above all printed/folding leaves and parent item rendering.
         MenuStyle.overlayDepth();
         for(int side=0;side<2;side++){
-            int index=page*2+side;if(templateForPage(index)!=null){int x=left+side*half;MenuStyle.button(Text.tr("pizzamenu.program.use"),x+12,top+height-50,half-24,19,mx,my,flip==0);}
+            int index=page*2+side;if(templateForPage(index)!=null){int x=left+side*half;MenuStyle.button(Text.tr("pizzamenu.program.use"),x+12,top+panelHeight-50,half-24,19,mx,my,flip==0);}
         }
         if(System.currentTimeMillis()<copiedUntil)MenuStyle.centered(Text.tr("pizzamenu.program.copied"),left+half,Math.max(1,top-12),MenuStyle.TEXT);
-        MenuStyle.button("<",left+8,top+height-23,22,16,mx,my,page>0&&flip==0);
-        MenuStyle.button(">",left+width-30,top+height-23,22,16,mx,my,page<9&&flip==0);
+        MenuStyle.button("<",left+8,top+panelHeight-23,22,16,mx,my,page>0&&flip==0);
+        MenuStyle.button(">",left+panelWidth-30,top+panelHeight-23,22,16,mx,my,page<9&&flip==0);
 
     }
     private void drawPage(int index,int x,int w,int mx,int my){
-        MenuStyle.rect(x,top,w,height,0xffeadbb4);MenuStyle.rect(x+3,top+3,w-6,height-6,0xfff1e4c3);
+        MenuStyle.rect(x,top,w,panelHeight,0xffeadbb4);MenuStyle.rect(x+3,top+3,w-6,panelHeight-6,0xfff1e4c3);
 
         String content=Text.tr("pizzamenu.program.page."+index).replace("\\n","\n");
         if(index==0){
@@ -86,7 +86,7 @@ public final class ProgrammingBookScreen extends GuiScreen {
             String code=instruction(paragraph);
             String remaining=paragraph;
             if(remaining.isEmpty()){y+=5;continue;}
-            while(!remaining.isEmpty()&&y<(height-68)/.8f){
+            while(!remaining.isEmpty()&&y<(panelHeight-68)/.8f){
                 String part=fontRendererObj.trimStringToWidth(remaining,(int)((w-24)/.8f));if(part.isEmpty())break;
                 if(part.length()<remaining.length()){int space=part.lastIndexOf(' ');if(space>0)part=part.substring(0,space);}
                 int hitX=x+12,hitY=top+14+(int)(y*.8f),hitW=Math.max(8,(int)(fontRendererObj.getStringWidth(part)*.8f));
@@ -107,22 +107,22 @@ public final class ProgrammingBookScreen extends GuiScreen {
         }
         GL11.glPopMatrix();
 
-        MenuStyle.centered(Integer.toString(index+1),x+w/2,top+height-28,0xff846b42);
+        MenuStyle.centered(Integer.toString(index+1),x+w/2,top+panelHeight-28,0xff846b42);
     }
     private void turn(int direction){if(flip!=0)return;next=Math.max(0,Math.min(9,page+direction));if(next!=page)flip=System.nanoTime();}
     protected void mouseClicked(int x,int y,int button){
         if(MenuControls.right(parent,button))return;
         if(button==1){MenuControls.back(parent);return;}if(button!=0||flip!=0)return;
-        if(MenuStyle.inside(x,y,left+8,top+height-23,22,16)){turn(-1);return;}
-        if(MenuStyle.inside(x,y,left+width-30,top+height-23,22,16)){turn(1);return;}
+        if(MenuStyle.inside(x,y,left+8,top+panelHeight-23,22,16)){turn(-1);return;}
+        if(MenuStyle.inside(x,y,left+panelWidth-30,top+panelHeight-23,22,16)){turn(1);return;}
         if(page==0){
             int[] destinations={1,2,3,4,5,6,8,10,12,13,14,15,16,18};
-            for(int i=0;i<destinations.length;i++)if(MenuStyle.inside(x,y,left+9,top+50+i*10,width/2-18,11)){
+            for(int i=0;i<destinations.length;i++)if(MenuStyle.inside(x,y,left+9,top+50+i*10,panelWidth/2-18,11)){
                 next=destinations[i]/2;if(next!=page)flip=System.nanoTime();return;
             }
         }
         for(int side=0;side<2;side++){
-            int index=page*2+side;if(templateForPage(index)!=null&&MenuStyle.inside(x,y,left+side*(width/2)+12,top+height-50,width/2-24,19)){
+            int index=page*2+side;if(templateForPage(index)!=null&&MenuStyle.inside(x,y,left+side*(panelWidth/2)+12,top+panelHeight-50,panelWidth/2-24,19)){
                 parent.template(templateForPage(index));MenuControls.back(parent);return;
             }
         }

@@ -31,7 +31,7 @@ public class TeleportEditorScreen extends GuiScreen implements IconReceiver,Hotk
     private GuiTextField[] fields;
     private String[] values;
     private String[] captured;
-    private int left, top, width;
+    private int left, top, panelWidth;
     private boolean binding;
     private String message="";
     private long pearlStart;
@@ -56,10 +56,10 @@ public class TeleportEditorScreen extends GuiScreen implements IconReceiver,Hotk
     @Override public void initGui() {
         Keyboard.enableRepeatEvents(true);
         left=(width-Math.min(352,width-12))/2;
-        width=width-left*2; top=Math.max(26,(height-210)/2+10);
+        panelWidth=width-left*2; top=Math.max(26,(height-210)/2+10);
         fields=new GuiTextField[4];
-        fields[0]=new GuiTextField(fontRendererObj,left+70,top+35,width-84,18);
-        int w=(width-94)/3;
+        fields[0]=new GuiTextField(fontRendererObj,left+70,top+35,panelWidth-84,18);
+        int w=(panelWidth-94)/3;
         for(int i=1;i<4;i++) fields[i]=new GuiTextField(fontRendererObj,left+70+(i-1)*(w+5),top+73,w,18);
         for(int i=0;i<4;i++) { fields[i].setMaxStringLength(i==0?48:24); fields[i].setText(values[i]); }
     }
@@ -68,29 +68,29 @@ public class TeleportEditorScreen extends GuiScreen implements IconReceiver,Hotk
     @Override public void updateScreen() { for(GuiTextField f:fields) f.updateCursorCounter(); }
     @Override public void drawScreen(int mx,int my,float partial) {
         parent.drawScreen(-100,-100,partial); MenuStyle.overlay(width,height,0xc0080705);
-        MenuStyle.panel(left,top,width,210);
-        MenuStyle.rect(left+1,top+1,width-2,20,0xff302719);
+        MenuStyle.panel(left,top,panelWidth,210);
+        MenuStyle.rect(left+1,top+1,panelWidth-2,20,0xff302719);
         MenuStyle.button("",left+12,top+35,44,44,mx,my,true);
         MenuStyle.item(MenuStyle.decode(draft.icon),left+34,top+57,1.7f);
         MenuStyle.text(Text.tr("pizzamenu.name"),left+70,top+24,MenuStyle.TEXT);
-        String[] labels={"X","Z","Y"}; int w=(width-94)/3;
+        String[] labels={"X","Z","Y"}; int w=(panelWidth-94)/3;
         for(int i=0;i<3;i++) MenuStyle.text(labels[i],left+70+i*(w+5),top+61,MenuStyle.TEXT);
         for(GuiTextField f:fields) f.drawTextBox();
         long now=System.nanoTime();
         float amount=worldFrame==0?1:Math.min(1,(now-worldFrame)/120000000f);worldFrame=now;
         worldHover+=((MenuStyle.inside(mx,my,left+12,top+84,44,44)?1:0)-worldHover)*amount;
         PlanetIcons.draw(draft.dimension,left+34,top+106,.94f*(1+.12f*worldHover),false);
-        MenuStyle.rect(left+70,top+106,width-84,22,0xff15130e);
-        MenuStyle.centered(MenuStyle.trim("DIM "+draft.dimension+" • "+Dimensions.localized(draft.dimension),width-90),left+70+(width-84)/2,top+113,MenuStyle.TEXT);
+        MenuStyle.rect(left+70,top+106,panelWidth-84,22,0xff15130e);
+        MenuStyle.centered(MenuStyle.trim("DIM "+draft.dimension+" • "+Dimensions.localized(draft.dimension),panelWidth-90),left+70+(panelWidth-84)/2,top+113,MenuStyle.TEXT);
         ButtonIcons.button(ButtonIcons.KEYBOARD,left+23,top+139,mx,my);
         String key=binding?Text.tr("pizzamenu.key.capture"):draft.hotkey==0?Text.tr("pizzamenu.key.none"):Text.tr("pizzamenu.key.prefix")+HotkeyModifiers.name(draft.hotkey,draft.hotkeyModifiers);
-        MenuStyle.button(key,left+70,top+139,width-84,22,mx,my,true);
-        MenuStyle.button(editing?Text.tr("pizzamenu.edit"):Text.tr("pizzamenu.create"),left+12,top+171,width-24,22,mx,my,true);
+        MenuStyle.button(key,left+70,top+139,panelWidth-84,22,mx,my,true);
+        MenuStyle.button(editing?Text.tr("pizzamenu.edit"):Text.tr("pizzamenu.create"),left+12,top+171,panelWidth-24,22,mx,my,true);
         String hint=message;
         if(MenuStyle.inside(mx,my,left+12,top+35,44,44)) hint=Text.tr("pizzamenu.icon.click");
         else if(MenuStyle.inside(mx,my,left+23,top+139,22,22)) hint=Text.tr("pizzamenu.keyboard.open");
-        MenuStyle.centered(MenuStyle.trim(hint,width-14),left+width/2,top+197,0xffddbd74);
-        drawPearl(left+width/2,top-3);
+        MenuStyle.centered(MenuStyle.trim(hint,panelWidth-14),left+panelWidth/2,top+197,0xffddbd74);
+        drawPearl(left+panelWidth/2,top-3);
     }
     private void drawPearl(int x,int y) {
         double t=pearlStart==0?10:(System.nanoTime()-pearlStart)/1e9;
@@ -99,7 +99,7 @@ public class TeleportEditorScreen extends GuiScreen implements IconReceiver,Hotk
         if(t<1.75) for(int i=0;i<32;i++) {
             double a=i*2.399+t*2, r=5+(i%7)*2+t*15;
             int px=x+(int)(Math.cos(a)*r), py=y+(int)(Math.sin(a)*r*.35);
-            if(px>left+2&&px<left+width-3&&py>top-25&&py<top+26) MenuStyle.rect(px,py,2,2,0xffaa48d3);
+            if(px>left+2&&px<left+panelWidth-3&&py>top-25&&py<top+26) MenuStyle.rect(px,py,2,2,0xffaa48d3);
         }
     }
     @Override protected void mouseClicked(int x,int y,int button) {
@@ -107,7 +107,7 @@ public class TeleportEditorScreen extends GuiScreen implements IconReceiver,Hotk
         if(binding) { binding=false; return; }
         for(GuiTextField f:fields) f.mouseClicked(x,y,button);
         if(button!=0) return;
-        if(MenuStyle.inside(x,y,left+width/2-20,top-23,40,40)) {
+        if(MenuStyle.inside(x,y,left+panelWidth/2-20,top-23,40,40)) {
             pearlStart=System.nanoTime(); mc.thePlayer.playSound("mob.endermen.portal",.45f,1f);
         } else if(MenuStyle.inside(x,y,left+12,top+35,44,44)) {
             remember();
@@ -115,8 +115,8 @@ public class TeleportEditorScreen extends GuiScreen implements IconReceiver,Hotk
             else message=Text.tr("pizzamenu.icon.nei.required2");
         } else if(MenuStyle.inside(x,y,left+12,top+84,44,44)) { remember(); mc.displayGuiScreen(new DimensionPickerScreen(this,draft.dimension)); }
         else if(MenuStyle.inside(x,y,left+23,top+139,22,22)) { remember();mc.displayGuiScreen(new KeyboardPickerScreen(this,draft.hotkey,draft.hotkeyModifiers,menu,sector,small)); }
-        else if(MenuStyle.inside(x,y,left+70,top+139,width-84,22)) { binding=true; for(GuiTextField f:fields) f.setFocused(false); }
-        else if(MenuStyle.inside(x,y,left+12,top+171,width-24,22)) save();
+        else if(MenuStyle.inside(x,y,left+70,top+139,panelWidth-84,22)) { binding=true; for(GuiTextField f:fields) f.setFocused(false); }
+        else if(MenuStyle.inside(x,y,left+12,top+171,panelWidth-24,22)) save();
     }
     public void icon(ItemStack stack) { draft.icon=MenuStyle.encode(stack); message=Text.tr("pizzamenu.icon.selected"); }
     public void dimension(int id) { draft.dimension=id; }

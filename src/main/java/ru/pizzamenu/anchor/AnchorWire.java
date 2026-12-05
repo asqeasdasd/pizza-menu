@@ -42,13 +42,12 @@ public final class AnchorWire {
             for(AnchorInfo a:anchors){b.writeInt(a.dimension);b.writeInt(a.x);b.writeInt(a.y);b.writeInt(a.z);ByteBufUtils.writeUTF8String(b,a.label);ByteBufUtils.writeUTF8String(b,a.icon);}
         }
     }
-    private static boolean connected(EntityPlayerMP player){return net.minecraft.server.MinecraftServer.getServer()!=null&&net.minecraft.server.MinecraftServer.getServer().getConfigurationManager().playerEntityList.contains(player);}
     private static Reply response(long token,int kind){Reply reply=new Reply(token,kind);reply.available=EnderAnchorAdapter.available();if(!reply.available)reply.error="pizzamenu.anchor.unavailable";return reply;}
     public static final class QueryHandler implements IMessageHandler<Query,IMessage>{
         public IMessage onMessage(Query query,MessageContext context){
             EntityPlayerMP player=context.getServerHandler().playerEntity;
-            ServerBridge.enqueue(()->{
-                if(!connected(player))return;Reply reply=response(query.token,0);
+            ServerBridge.enqueue(player,()->{
+                Reply reply=response(query.token,0);
                 if(reply.available)try{reply.range=EnderAnchorAdapter.range();reply.anchors=EnderAnchorAdapter.list(player);}catch(ReflectiveOperationException|RuntimeException e){reply.error="pizzamenu.anchor.integration.error";}
                 ServerBridge.NET.sendTo(reply,player);
             });return null;
@@ -57,8 +56,8 @@ public final class AnchorWire {
     public static final class ChooseHandler implements IMessageHandler<Choose,IMessage>{
         public IMessage onMessage(Choose message,MessageContext context){
             EntityPlayerMP player=context.getServerHandler().playerEntity;
-            ServerBridge.enqueue(()->{
-                if(!connected(player))return;Reply reply=response(message.token,message.teleport?2:1);
+            ServerBridge.enqueue(player,()->{
+                Reply reply=response(message.token,message.teleport?2:1);
                 if(reply.available)try{reply.anchors.add(EnderAnchorAdapter.choose(player,message.target,message.teleport));}
                 catch(IllegalArgumentException e){reply.error=e.getMessage();}
                 catch(ReflectiveOperationException|RuntimeException e){reply.error="pizzamenu.anchor.integration.error";org.apache.logging.log4j.LogManager.getLogger("PizzaMenu").warn("Anchor integration failed",e);}

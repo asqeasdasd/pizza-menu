@@ -33,7 +33,7 @@ public final class CommandEditorScreen extends GuiScreen implements IconReceiver
     private final PizzaMenuScreen parent;
     private final int menu,sector;
     private SlotConfig draft;
-    private int left,top,width,height;
+    private int left,top,panelWidth,panelHeight;
     private GuiTextField name,search;
     private WrappedCommandField command;
     private String nameValue,commandValue,message="";
@@ -51,37 +51,37 @@ public final class CommandEditorScreen extends GuiScreen implements IconReceiver
     }
     @Override public void initGui(){
         NeiBridge.clearFocus();
-        Keyboard.enableRepeatEvents(true);width=Math.min(352,width-12);left=(width-width)/2;height=Math.max(166,Math.min(268,height-56));top=Math.max(48,(height-height)/2+16);
-        name=new GuiTextField(fontRendererObj,left+70,top+24,width-84,18);name.setMaxStringLength(48);name.setText(nameValue);
-        command=new WrappedCommandField(fontRendererObj,left+12,top+116,width-24,Math.max(20,height-154),commandValue);
+        Keyboard.enableRepeatEvents(true);panelWidth=Math.min(352,width-12);left=(width-panelWidth)/2;panelHeight=Math.max(166,Math.min(268,height-56));top=Math.max(48,(height-panelHeight)/2+16);
+        name=new GuiTextField(fontRendererObj,left+70,top+24,panelWidth-84,18);name.setMaxStringLength(48);name.setText(nameValue);
+        command=new WrappedCommandField(fontRendererObj,left+12,top+116,panelWidth-24,Math.max(20,panelHeight-154),commandValue);
         search=new GuiTextField(fontRendererObj,left+20,top+59,popupWidth()-16,14);search.setMaxStringLength(32);
     }
     private void remember(){if(name!=null)nameValue=name.getText();if(command!=null)commandValue=command.text();}
     @Override public void onGuiClosed(){remember();Keyboard.enableRepeatEvents(false);}
     @Override public void updateScreen(){NeiBridge.clearFocus();name.updateCursorCounter();if(search!=null)search.updateCursorCounter();}
     @Override public void drawScreen(int mx,int my,float partial){
-        parent.drawScreen(-100,-100,partial);MenuStyle.overlay(width,height,0xc0080705);MenuStyle.panel(left,top,width,height);
-        MenuStyle.rect(left+1,top+1,width-2,16,0xff302719);
+        parent.drawScreen(-100,-100,partial);MenuStyle.overlay(width,height,0xc0080705);MenuStyle.panel(left,top,panelWidth,panelHeight);
+        MenuStyle.rect(left+1,top+1,panelWidth-2,16,0xff302719);
         MenuStyle.button("",left+12,top+24,44,44,mx,my,true);MenuStyle.item(MenuStyle.decode(draft.icon),left+34,top+46,1.7f);
-        MenuStyle.centered(Text.tr("pizzamenu.type.commands"),left+width/2,top+4,MenuStyle.TEXT);name.drawTextBox();
+        MenuStyle.centered(Text.tr("pizzamenu.type.commands"),left+panelWidth/2,top+4,MenuStyle.TEXT);name.drawTextBox();
         ButtonIcons.button(ButtonIcons.KEYBOARD,left+70,top+51,mx,my);
         ButtonIcons.button(ButtonIcons.COPY,left+96,top+51,mx,my);
         ButtonIcons.button(ButtonIcons.PASTE,left+122,top+51,mx,my);
         String key=binding?Text.tr("pizzamenu.key.capture"):HotkeyModifiers.name(draft.hotkey,draft.hotkeyModifiers);
-        MenuStyle.button(MenuStyle.trim(key,width-168),left+148,top+51,width-160,22,mx,my,true);
+        MenuStyle.button(MenuStyle.trim(key,panelWidth-168),left+148,top+51,panelWidth-160,22,mx,my,true);
         MenuStyle.button("@p",left+12,top+81,28,18,mx,my,true);MenuStyle.button("@a",left+44,top+81,28,18,mx,my,true);
         MenuStyle.button(Text.tr("pizzamenu.command.players"),left+76,top+81,40,18,mx,my,true);
         MenuStyle.text(Text.tr("pizzamenu.command.text"),left+12,top+103,MenuStyle.TEXT);command.draw();
-        MenuStyle.button(Text.tr("pizzamenu.save"),left+12,top+height-30,width-24,20,mx,my,true);
+        MenuStyle.button(Text.tr("pizzamenu.save"),left+12,top+panelHeight-30,panelWidth-24,20,mx,my,true);
         String hint=message;
         if(MenuStyle.inside(mx,my,left+70,top+51,22,22))hint=Text.tr("pizzamenu.keyboard.open");
         if(MenuStyle.inside(mx,my,left+96,top+51,22,22))hint=Text.tr("pizzamenu.command.copy.hint");
         if(MenuStyle.inside(mx,my,left+122,top+51,22,22))hint=Text.tr("pizzamenu.command.paste.hint");
-        MenuStyle.centered(MenuStyle.trim(hint,width-14),left+width/2,top+height-9,0xffddbd74);
-        ProgramVisuals.header(left+width/2,top-3,false);
+        MenuStyle.centered(MenuStyle.trim(hint,panelWidth-14),left+panelWidth/2,top+panelHeight-9,0xffddbd74);
+        ProgramVisuals.header(left+panelWidth/2,top-3,false);
         if(players)drawPlayers(mx,my);
     }
-    private int popupWidth(){return Math.min(240,width-24);}
+    private int popupWidth(){return Math.min(240,panelWidth-24);}
     private List<PlayerRecord> filtered(){
         String filter=search.getText().toLowerCase(Locale.ROOT);List<PlayerRecord> result=new ArrayList<PlayerRecord>();
         for(PlayerRecord player:ClientPlayerDirectory.players())if(player.name.toLowerCase(Locale.ROOT).contains(filter))result.add(player);
@@ -112,7 +112,7 @@ public final class CommandEditorScreen extends GuiScreen implements IconReceiver
             }return;
         }
         if(binding){binding=false;return;}if(button!=0)return;
-        if(MenuStyle.inside(x,y,left+width/2-20,top-34,40,34)){
+        if(MenuStyle.inside(x,y,left+panelWidth/2-20,top-34,40,34)){
             remember();draft.name=nameValue;draft.command=commandValue;
             mc.displayGuiScreen(new ProgramVisuals.Transition(this,new ProgrammingEditorScreen(parent,menu,sector,draft),true));return;
         }
@@ -123,11 +123,11 @@ public final class CommandEditorScreen extends GuiScreen implements IconReceiver
             remember();mc.displayGuiScreen(new KeyboardPickerScreen(this,draft.hotkey,draft.hotkeyModifiers,menu,sector,false));
         }else if(MenuStyle.inside(x,y,left+96,top+51,22,22)){setClipboardString(command.text());message=Text.tr("pizzamenu.command.copied");}
         else if(MenuStyle.inside(x,y,left+122,top+51,22,22))command.paste(getClipboardString());
-        else if(MenuStyle.inside(x,y,left+148,top+51,width-160,22)){binding=true;name.setFocused(false);command.focus(false);}
+        else if(MenuStyle.inside(x,y,left+148,top+51,panelWidth-160,22)){binding=true;name.setFocused(false);command.focus(false);}
         else if(MenuStyle.inside(x,y,left+12,top+81,28,18))command.preset("@p");
         else if(MenuStyle.inside(x,y,left+44,top+81,28,18))command.preset("@a");
         else if(MenuStyle.inside(x,y,left+76,top+81,40,18)){players=true;search.setText("");search.setFocused(true);playerScroll=0;ClientPlayerDirectory.request();}
-        else if(MenuStyle.inside(x,y,left+12,top+height-30,width-24,20))save();
+        else if(MenuStyle.inside(x,y,left+12,top+panelHeight-30,panelWidth-24,20))save();
     }
     private void save(){
         remember();draft.name=nameValue.trim();draft.command=CommandText.normalize(commandValue);

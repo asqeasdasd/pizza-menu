@@ -26,9 +26,9 @@ public final class DimensionAccessWire {
         public void toBytes(ByteBuf b){ByteBufUtils.writeUTF8String(b,uuid);b.writeInt(rules.size());for(Map.Entry<String,Boolean> rule:rules.entrySet()){ByteBufUtils.writeUTF8String(b,rule.getKey());b.writeBoolean(rule.getValue());}}
     }
     public static final class QueryHandler implements IMessageHandler<Query,IMessage>{
-        public IMessage onMessage(Query q,MessageContext context){final EntityPlayerMP player=context.getServerHandler().playerEntity;ServerBridge.enqueue(()->send(player));return null;}
+        public IMessage onMessage(Query q,MessageContext context){final EntityPlayerMP player=context.getServerHandler().playerEntity;ServerBridge.enqueue(player,()->send(player));return null;}
     }
     public static final class ReplyHandler implements IMessageHandler<Reply,IMessage>{
-        public IMessage onMessage(Reply reply,MessageContext context){PizzaMenuMod.proxy.dimensionAccess(reply);return null;}
+        public IMessage onMessage(Reply reply,MessageContext context){PizzaMenuMod.proxy.dimensionAccess(context.netHandler,reply);return null;}
     }
 }

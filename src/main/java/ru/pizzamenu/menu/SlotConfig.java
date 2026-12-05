@@ -19,7 +19,24 @@ public final class SlotConfig {
     public boolean anchorLinked,anchorResonant;
 
     public SlotConfig copy() {
-        return new com.google.gson.Gson().fromJson(new com.google.gson.Gson().toJson(this), SlotConfig.class);
+        SlotConfig copy = new SlotConfig();
+        copy.name = name;
+        copy.icon = icon;
+        copy.type = type;
+        copy.command = command;
+        copy.program = program;
+        copy.x = x;
+        copy.y = y;
+        copy.z = z;
+        copy.dimension = dimension;
+        copy.captureRotation = captureRotation;
+        copy.yaw = yaw;
+        copy.pitch = pitch;
+        copy.hotkey = hotkey;
+        copy.hotkeyModifiers = hotkeyModifiers;
+        copy.anchorLinked = anchorLinked;
+        copy.anchorResonant = anchorResonant;
+        return copy;
     }
 
     public boolean valid() {

@@ -18,13 +18,23 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import java.util.*;
-import java.util.concurrent.ConcurrentLinkedQueue;
 
 public final class ServerBridge {
     public static final SimpleNetworkWrapper NET=NetworkRegistry.INSTANCE.newSimpleChannel("pizzamenu");
     public static volatile boolean serverAvailable;
-    private static final ConcurrentLinkedQueue<Runnable> TASKS=new ConcurrentLinkedQueue<Runnable>();
-    public static void enqueue(Runnable task){TASKS.add(task);}
+    private static final ServerTasks tasks = new ServerTasks();
+
+    public static void start() { tasks.start(); }
+
+    public static void enqueue(EntityPlayerMP player, Runnable task) {
+        tasks.offerRequest(() -> {
+            MinecraftServer server = MinecraftServer.getServer();
+            if (server != null && server.getConfigurationManager().playerEntityList.contains(player)) task.run();
+        });
+    }
+
+    public static void enqueue(Runnable task) { tasks.enqueueLocal(task); }
+
     public static void init(){
         NET.registerMessage(RequestHandler.class,Request.class,0,Side.SERVER);
         NET.registerMessage(RosterHandler.class,Roster.class,1,Side.CLIENT);
@@ -61,16 +71,17 @@ public final class ServerBridge {
             if(!CommandText.valid(message.command))return null;
             final EntityPlayerMP player=context.getServerHandler().playerEntity;
             final java.util.List<String> commands=CommandText.commands(message.command);
-            TASKS.add(()->{
-                if(player.worldObj!=null&&MinecraftServer.getServer().getConfigurationManager().playerEntityList.contains(player))
-                    for(String command:commands)MinecraftServer.getServer().getCommandManager().executeCommand(player,command);
-            });return null;
+            enqueue(player, () -> {
+                if (player.worldObj != null)
+                    for (String command : commands) MinecraftServer.getServer().getCommandManager().executeCommand(player, command);
+            });
+            return null;
         }
     }
     @SubscribeEvent public void tick(TickEvent.ServerTickEvent event){
         if(event.phase!=TickEvent.Phase.END)return;
         ProfileWire.maintain();ShareWire.maintain();
-        for(int i=0;i<100;i++){Runnable task=TASKS.poll();if(task==null)break;task.run();}
+        tasks.drainTick();
     }
-    public static void clear(){TASKS.clear();}
+    public static void clear(){tasks.stop();}
 }

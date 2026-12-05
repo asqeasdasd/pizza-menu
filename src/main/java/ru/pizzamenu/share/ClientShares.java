@@ -23,7 +23,7 @@ public final class ClientShares {
     });}
     public static void accept(ShareWire.Packet p){replies.add(p);}
     private static void notice(String key){Minecraft mc=Minecraft.getMinecraft();if(mc.thePlayer!=null)mc.thePlayer.addChatMessage(new ChatComponentText(Text.tr(key)));}
-    public static void publish(ShareData data){if(!ShareWire.supported){notice("pizzamenu.share.unsupported");return;}if(data!=null)ShareWire.send(0,UUID.randomUUID().toString(),data.json());}
+    public static void publish(ShareData data){if(!ShareWire.supported){notice("pizzamenu.share.unsupported");return;}if(data!=null)try{String json=data.json();ShareData.parse(json);ShareWire.send(0,UUID.randomUUID().toString(),json);}catch(IllegalArgumentException e){notice("pizzamenu.share.error");}}
     public static void request(String id){if(!ShareWire.supported){notice("pizzamenu.share.unsupported");return;}cancel();requested=id;started=System.currentTimeMillis();ShareWire.send(1,id,"");}
     public static void cancel(){pending=null;requested=null;parts=null;replies.clear();}
     public static boolean active(){return pending!=null;}

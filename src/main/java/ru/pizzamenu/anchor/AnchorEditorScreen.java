@@ -27,7 +27,7 @@ public final class AnchorEditorScreen extends GuiScreen implements IconReceiver,
     private final SlotConfig draft;
     private GuiTextField name;
     private String nameValue,message="";
-    private int left,top,width;
+    private int left,top,panelWidth;
     private boolean binding;
     public AnchorEditorScreen(PizzaMenuScreen parent,int menu,int sector){
         this.parent=parent;this.menu=menu;this.sector=sector;
@@ -41,8 +41,8 @@ public final class AnchorEditorScreen extends GuiScreen implements IconReceiver,
         nameValue=draft.name;
     }
     @Override public void initGui(){
-        Keyboard.enableRepeatEvents(true);width=Math.min(352,width-12);left=(width-width)/2;top=Math.max(26,(height-186)/2+10);
-        name=new GuiTextField(fontRendererObj,left+70,top+35,width-84,18);name.setMaxStringLength(48);name.setText(nameValue);
+        Keyboard.enableRepeatEvents(true);panelWidth=Math.min(352,width-12);left=(width-panelWidth)/2;top=Math.max(26,(height-186)/2+10);
+        name=new GuiTextField(fontRendererObj,left+70,top+35,panelWidth-84,18);name.setMaxStringLength(48);name.setText(nameValue);
     }
     @Override public void onGuiClosed(){if(name!=null)nameValue=name.getText();Keyboard.enableRepeatEvents(false);}
     @Override public void updateScreen(){name.updateCursorCounter();}
@@ -50,33 +50,33 @@ public final class AnchorEditorScreen extends GuiScreen implements IconReceiver,
         parent.drawScreen(-100,-100,partial);MenuStyle.overlay(width,height,0xc0080705);
         double t=System.nanoTime()/1e9;GL11.glPushMatrix();
         if(draft.anchorResonant)ResonanceEffect.shake(menu*12+sector);
-        MenuStyle.panel(left,top,width,186);MenuStyle.rect(left+1,top+1,width-2,20,0xff302719);
+        MenuStyle.panel(left,top,panelWidth,186);MenuStyle.rect(left+1,top+1,panelWidth-2,20,0xff302719);
         MenuStyle.button("",left+12,top+35,44,44,mx,my,true);MenuStyle.sectorIcon(draft,left+34,top+57,1.7f);
         MenuStyle.text(Text.tr("pizzamenu.name"),left+70,top+24,MenuStyle.TEXT);name.drawTextBox();
-        int cell=(width-94)/3;String[] labels={"X","Z","Y"};int[] coords={(int)draft.x,(int)draft.z,(int)draft.y};
+        int cell=(panelWidth-94)/3;String[] labels={"X","Z","Y"};int[] coords={(int)draft.x,(int)draft.z,(int)draft.y};
         for(int i=0;i<3;i++){
             int x=left+70+i*(cell+5);MenuStyle.text(labels[i],x,top+61,0xffa6997c);MenuStyle.rect(x,top+73,cell,18,0xff17150f);
             MenuStyle.centered(draft.anchorLinked&&!draft.anchorResonant?Integer.toString(coords[i]):"—",x+cell/2,top+78,0xff918b7d);
         }
         ButtonIcons.button(ButtonIcons.KEYBOARD,left+23,top+111,mx,my);
-        MenuStyle.button(MenuStyle.trim(binding?Text.tr("pizzamenu.key.capture"):HotkeyModifiers.name(draft.hotkey,draft.hotkeyModifiers),width-92),left+70,top+111,width-84,22,mx,my,true);
-        MenuStyle.button(Text.tr(draft.anchorResonant?"pizzamenu.anchor.resonate":"pizzamenu.anchor.sync"),left+12,top+145,width-24,22,mx,my,AnchorWire.supported);
+        MenuStyle.button(MenuStyle.trim(binding?Text.tr("pizzamenu.key.capture"):HotkeyModifiers.name(draft.hotkey,draft.hotkeyModifiers),panelWidth-92),left+70,top+111,panelWidth-84,22,mx,my,true);
+        MenuStyle.button(Text.tr(draft.anchorResonant?"pizzamenu.anchor.resonate":"pizzamenu.anchor.sync"),left+12,top+145,panelWidth-24,22,mx,my,AnchorWire.supported);
         String hint=message;
         if(MenuStyle.inside(mx,my,left+23,top+111,22,22))hint=Text.tr("pizzamenu.keyboard.open");
         if(!AnchorWire.supported)hint=Text.tr("pizzamenu.anchor.unavailable");
-        MenuStyle.centered(MenuStyle.trim(hint,width-12),left+width/2,top+174,0xffc9b17b);
-        if(draft.anchorResonant)ResonanceEffect.glitch(left,top,width,186,menu*12+sector);
-        MenuStyle.anchor(left+width/2,top-3,2.2f*(draft.anchorResonant?1+(float)Math.sin(t*10)*.06f:1));GL11.glPopMatrix();
+        MenuStyle.centered(MenuStyle.trim(hint,panelWidth-12),left+panelWidth/2,top+174,0xffc9b17b);
+        if(draft.anchorResonant)ResonanceEffect.glitch(left,top,panelWidth,186,menu*12+sector);
+        MenuStyle.anchor(left+panelWidth/2,top-3,2.2f*(draft.anchorResonant?1+(float)Math.sin(t*10)*.06f:1));GL11.glPopMatrix();
     }
     @Override protected void mouseClicked(int x,int y,int button){
         if(MenuControls.right(parent,button))return;
         if(binding){binding=false;return;}name.mouseClicked(x,y,button);if(button!=0)return;
-        if(MenuStyle.inside(x,y,left+width/2-21,top-23,42,42)){draft.anchorResonant=!draft.anchorResonant;message="";}
+        if(MenuStyle.inside(x,y,left+panelWidth/2-21,top-23,42,42)){draft.anchorResonant=!draft.anchorResonant;message="";}
         else if(MenuStyle.inside(x,y,left+12,top+35,44,44)){
             if(Loader.isModLoaded("NotEnoughItems"))mc.displayGuiScreen(new IconPickerScreen(this));else status("pizzamenu.icon.nei.required");
         }else if(MenuStyle.inside(x,y,left+23,top+111,22,22))mc.displayGuiScreen(new KeyboardPickerScreen(this,draft.hotkey,draft.hotkeyModifiers,menu,sector,false));
-        else if(MenuStyle.inside(x,y,left+70,top+111,width-84,22)){binding=true;name.setFocused(false);}
-        else if(MenuStyle.inside(x,y,left+12,top+145,width-24,22)){
+        else if(MenuStyle.inside(x,y,left+70,top+111,panelWidth-84,22)){binding=true;name.setFocused(false);}
+        else if(MenuStyle.inside(x,y,left+12,top+145,panelWidth-24,22)){
             if(draft.anchorResonant)save();else ClientAnchors.start(this,true);
         }
     }

@@ -11,7 +11,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.DimensionManager;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
 import java.util.*;
 
 /** One persistent roster per server save. No external profile lookup is performed. */
@@ -57,11 +56,6 @@ public final class ServerPlayerDirectory {
         if(root==null)start();
         PlayerRecord record=PlayerRecord.from(event.player.getGameProfile());
         if(!record.valid())return;PlayerRecord old=players.get(record.uuid);if(old!=null&&record.texture.isEmpty()){record.texture=old.texture;record.signature=old.signature;}players.put(record.uuid,record);publish();
-        if(root==null)return;
-        try{
-            Path temp=Files.createTempFile(history.getParentFile().toPath(),"pizzamenu-players-",".tmp");
-            try(Writer out=new OutputStreamWriter(Files.newOutputStream(temp),StandardCharsets.UTF_8)){new Gson().toJson(snapshot,out);}
-            Files.move(temp,history.toPath(),StandardCopyOption.REPLACE_EXISTING);
-        }catch(IOException e){org.apache.logging.log4j.LogManager.getLogger("PizzaMenu").warn("Cannot save player directory",e);}
+        if(root!=null)saveHistory();
     }
 }
