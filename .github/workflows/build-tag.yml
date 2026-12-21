@@ -3,9 +3,22 @@ name: Build tagged JAR
 on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Existing release tag to build and publish
+        required: true
+        type: string
 
 permissions:
   contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag_name || github.ref_name }}
+
+concurrency:
+  group: release-${{ inputs.tag_name || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -13,8 +26,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ inputs.tag_name || github.ref }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Validate release tag
+        shell: bash
+        run: |
+          [[ "$RELEASE_TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ $(git rev-list -n 1 "$RELEASE_TAG") == $(git rev-parse HEAD) ]]
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -26,8 +45,8 @@ jobs:
         run: ./gradlew --build-cache build
       - uses: actions/upload-artifact@v4
         with:
-          name: pizza-menu-1.7.10-${{ github.ref_name }}
-          path: build/libs/pizza-menu-1.7.10-${{ github.ref_name }}.jar
+          name: pizza-menu-1.7.10-${{ env.RELEASE_TAG }}
+          path: build/libs/pizza-menu-1.7.10-${{ env.RELEASE_TAG }}.jar
           if-no-files-found: error
 
   release:
@@ -38,11 +57,18 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: pizza-menu-1.7.10-${{ github.ref_name }}
+          name: pizza-menu-1.7.10-${{ env.RELEASE_TAG }}
           path: release
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          gh release create "$GITHUB_REF_NAME" "release/pizza-menu-1.7.10-${GITHUB_REF_NAME}.jar" \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          set -euo pipefail
+          jar="release/pizza-menu-1.7.10-${RELEASE_TAG}.jar"
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$jar" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$jar" \
+              --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          fi
