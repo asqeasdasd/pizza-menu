@@ -26,6 +26,7 @@ import cpw.mods.fml.relauncher.Side;
 
 @Mod(modid = "pizzamenu", name = "Pizza Menu", version = Tags.VERSION, acceptedMinecraftVersions = "[1.7.10]", acceptableRemoteVersions = "*")
 public class PizzaMenuMod {
+    @Mod.Instance("pizzamenu") public static PizzaMenuMod instance;
     @SidedProxy(clientSide = "ru.pizzamenu.ClientProxy", serverSide = "ru.pizzamenu.CommonProxy")
     public static CommonProxy proxy;
 
@@ -34,6 +35,7 @@ public class PizzaMenuMod {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         ProfileWire.init();ShareWire.init();ToolboxWire.init();
+        ru.pizzamenu.trash.TrashWire.init();
         PlayerSkinsWire.init();
         ModItems.recipes();
         ServerBridge.init();
@@ -52,7 +54,7 @@ public class PizzaMenuMod {
         ServerBridge.start();
         event.registerServerCommand(new DimensionalCommand());
     }
-    @Mod.EventHandler public void serverStopped(FMLServerStoppedEvent event){ServerBridge.clear();ServerProfiles.clear();ProfileWire.clear();ShareWire.clear();}
+    @Mod.EventHandler public void serverStopped(FMLServerStoppedEvent event){ServerBridge.clear();ServerProfiles.clear();ProfileWire.clear();ShareWire.clear();ru.pizzamenu.toolbox.ToolboxGuard.clear();}
     @NetworkCheckHandler public boolean networkCheck(java.util.Map<String,String> mods,Side side){
         // Forge probes remote compatibility during discovery, before injecting the sided proxy.
         if(side==Side.SERVER && proxy!=null){

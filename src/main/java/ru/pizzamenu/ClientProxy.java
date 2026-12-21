@@ -40,6 +40,12 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 public class ClientProxy extends CommonProxy {
+    @Override public void pizzaMenu() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer != null && mc.theWorld != null && ClientProfiles.ready())
+            mc.displayGuiScreen(new PizzaMenuScreen());
+    }
+    @Override public Object trash(net.minecraft.entity.player.EntityPlayer player) { return new ru.pizzamenu.trash.TrashScreen(player); }
     @Override public void share(ShareWire.Packet packet){ClientShares.accept(packet);}
     public static final KeyBinding OPEN = new KeyBinding("key.pizzamenu.open", Keyboard.KEY_TAB, "key.categories.pizzamenu");
     public static MenuState state;
@@ -61,6 +67,7 @@ public class ClientProxy extends CommonProxy {
         PlayerSkinsWire.supported = features.skins;
         ShareWire.supported = features.shares;
         ToolboxWire.supported = features.toolbox;
+        ru.pizzamenu.trash.TrashWire.supported = features.trash;
     }
     @Override public void profile(ProfileWire.Reply reply){ClientProfiles.accept(reply);}
     @Override public void calculator(String expression){WindowDesk.openCalculator(expression);}
@@ -148,7 +155,9 @@ public class ClientProxy extends CommonProxy {
         int key = OPEN.getKeyCode();
         boolean down = key<0?Mouse.isCreated()&&Mouse.isButtonDown(key+100):key>0&&key<Keyboard.KEYBOARD_SIZE&&Keyboard.isCreated()&&Keyboard.isKeyDown(key);
         down=down&&HotkeyModifiers.current(key)==HotkeyModifiers.binding(OPEN);
-        boolean closing = down && !wasDown && (MenuControls.isMenu(mc.currentScreen) || WindowDesk.overMenu() || ClientAnchors.active());
+        boolean completionTab = key==Keyboard.KEY_TAB && mc.currentScreen instanceof ru.pizzamenu.command.CompletionScreen
+            && ((ru.pizzamenu.command.CompletionScreen)mc.currentScreen).ownsMenuTab(down);
+        boolean closing = down && !wasDown && !completionTab && (MenuControls.isMenu(mc.currentScreen) || WindowDesk.overMenu() || ClientAnchors.active());
         if (closing) MenuControls.closeAll();
         ClientVisits.tick();
         ClientPlayerDirectory.tick();
@@ -173,7 +182,7 @@ public class ClientProxy extends CommonProxy {
         }
         if (acceptsHotkeys && down && !wasDown && mc.theWorld != null && mc.thePlayer != null
                 && mc.currentScreen == null && mc.inGameHasFocus) {
-            mc.displayGuiScreen(new PizzaMenuScreen());
+            pizzaMenu();
         }
         wasDown = down;
     }

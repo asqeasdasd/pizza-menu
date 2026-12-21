@@ -36,6 +36,20 @@ public final class NeiBridge {
     public static void clearFocus(){
         try{Class<?> layout=Class.forName("codechicken.nei.LayoutManager");layout.getMethod("setInputFocused",Class.forName("codechicken.nei.Widget")).invoke(null,new Object[]{null});Object search=layout.getField("searchField").get(null);if(search!=null)search.getClass().getMethod("setFocus",boolean.class).invoke(search,false);}catch(ReflectiveOperationException ignored){}
     }
+    public static boolean clearSearch(int x,int y){
+        try{
+            Object search=Class.forName("codechicken.nei.LayoutManager").getField("searchField").get(null);
+            return clearSearchField(search,x,y);
+        }catch(ReflectiveOperationException|LinkageError e){return false;}
+    }
+    static boolean clearSearchField(Object search,int x,int y)throws ReflectiveOperationException{
+        if(search==null)return false;
+        Class<?> type=search.getClass();
+        if(!(Boolean)type.getMethod("isVisible").invoke(search)||!(Boolean)type.getMethod("contains",int.class,int.class).invoke(search,x,y))return false;
+        type.getMethod("setText",String.class).invoke(search,"");
+        type.getMethod("setFocus",boolean.class).invoke(search,true);
+        return true;
+    }
     @SuppressWarnings("unchecked") public static void install(){
         if(handler!=null)return;
         try{
@@ -45,7 +59,7 @@ public final class NeiBridge {
                 if(args!=null&&args.length>0&&args[0] instanceof IconPickerScreen){
                     IconPickerScreen picker=(IconPickerScreen)args[0];
                     if(method.getName().equals("mouseClicked")){
-                        if((Integer)args[3]==1){picker.finish();return true;}
+                        if((Integer)args[3]==1)return picker.rightClick((Integer)args[1],(Integer)args[2]);
                         if((Integer)args[3]==0&&!alt())return picker.headClick((Integer)args[1],(Integer)args[2])||picker.choose((Integer)args[1],(Integer)args[2]);
                     }
                     if(method.getName().equals("keyTyped")){if((Integer)args[2]==Keyboard.KEY_ESCAPE){picker.finish();return true;}return picker.headKey((Character)args[1],(Integer)args[2]);}

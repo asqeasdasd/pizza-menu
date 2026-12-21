@@ -24,6 +24,12 @@ public final class Wheel {
         w.angles[3]=Math.PI/2; w.spans[3]=Math.toRadians(40);
         return w;
     }
+    public static Wheel configuredSettings(int x,int y,int radius) {
+        Wheel wheel=new Wheel(x,y,radius,2);
+        wheel.angles[0]=-Math.PI/2;wheel.spans[0]=Math.toRadians(240);
+        wheel.angles[1]=Math.PI/2;wheel.spans[1]=Math.toRadians(120);
+        return wheel;
+    }
     public double angle(int i) { return angles[i]; }
     /** Returns a boundary index for insertion, or -1 when aimed at a sector. */
     public int insertion(int mx,int my) {

@@ -102,11 +102,22 @@ public class ProductionJarTest {
             assertEquals(37, countTextures(jar, "planets/"));
             assertEquals(132, countTextures(jar, "dimension-cubes/"));
             for (String required : new String[]{"textures/gui/puzzle_master.png", "textures/gui/computer.png",
-                    "textures/items/calculator.png", "textures/items/toolbox.png", "special-worlds/BlockSpatialPylon.png",
+                    "textures/items/calculator.png", "textures/items/toolbox.png", "textures/items/pocket_trash.png",
+                    "textures/items/pizza_tab.png", "textures/items/raw_pizza.png", "special-worlds/BlockSpatialPylon.png",
                     "special-worlds/BlockSpatialPylon_end.png", "special-worlds/dark_portal.png", "special-worlds/light_portal.png"}) {
                 assertNotNull(required, jar.getEntry(ASSETS + required));
             }
             verifyToolboxMasks(jar);
+            BufferedImage pocketTrash = ImageIO.read(new ByteArrayInputStream(bytes(jar, ASSETS + "textures/items/pocket_trash.png")));
+            assertEquals(64, pocketTrash.getWidth());
+            assertEquals(64, pocketTrash.getHeight());
+            assertEquals(0, pocketTrash.getRGB(0, 0) >>> 24);
+            assertEquals(255, pocketTrash.getRGB(32, 32) >>> 24);
+            BufferedImage rawPizza = ImageIO.read(new ByteArrayInputStream(bytes(jar, ASSETS + "textures/items/raw_pizza.png")));
+            assertEquals(64, rawPizza.getWidth());
+            assertEquals(64, rawPizza.getHeight());
+            assertEquals(0, rawPizza.getRGB(0, 0) >>> 24);
+            assertEquals(255, rawPizza.getRGB(32, 24) >>> 24);
             String dimensions = text(jar, ASSETS + "dimensions.txt");
             for (String removed : new String[]{"DIM228", "DIM173", "DIM50\t", "DIM95\t", "DIM5\t", "DIM69\t",
                     "DIM_SPACESTATION", "UW_GARDEN", "UW_VOID"}) {

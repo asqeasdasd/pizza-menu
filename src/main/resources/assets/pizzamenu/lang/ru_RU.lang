@@ -439,3 +439,33 @@ pizzamenu.toolbox.hotbar=Панель быстрого доступа
 
 itemGroup.pizzamenu=Пицца меню
 item.pizzamenu.tab_icon.name=Кусочек пиццы
+
+pizzamenu.trash.title=Мусорка (128 стаков в слоте)
+pizzamenu.trash.warning=Esc / E или значок: очистка
+pizzamenu.trash.server=Для мусорки нужен Pizza Menu 0.9.3 на сервере.
+pizzamenu.program.page.20=Мусорка\n\ntrash\n\n36 слотов, до 128 обычных стаков в каждом.\n\nЛКМ: перенос стака. ПКМ: перенос одного предмета. Зажмите Shift + ЛКМ и проведите по стакам для переноса нескольких.\n\nПри наведении на значок открывается крышка. Нажатие очищает мусорку: крышка закрывается, значок трясётся со звуком. Окно остаётся открытым.
+pizzamenu.program.page.21=Очистка мусорки\n\ntrash\nmessage Мусорка закрыта\n\nEsc или E очищает и закрывает мусорку.\n\nСмена окна, смерть и выход из игры сохраняют содержимое. Откройте мусорку снова, чтобы продолжить. Предметы сохраняются для этого игрока и мира. На сервере нужна та же новая версия.
+pizzamenu.trash.timeout=Сервер не открыл окно мусорки.
+pizzamenu.program.toc.14=Мусорка
+
+pizzamenu.trash.heading=Мусорка
+pizzamenu.trash.capacity=128 стаков в каждом слоте
+pizzamenu.trash.sweep=Shift + ЛКМ: проведите для переноса
+pizzamenu.trash.empty=Очистить мусорку: ЛКМ
+
+item.pizzamenu.pocket_trash.name=Карманная мусорка
+pizzamenu.trash.item_hint=ПКМ — открыть личную мусорку
+
+item.pizzamenu.raw_pizza.name=Полуфабрикат кусочка пиццы
+pizzamenu.pizza.open_hint=ПКМ — открыть пицца-меню
+
+pizzamenu.sector.edit=Редактировать
+pizzamenu.type.edit_hint=1: редактировать / 2: сбросить / ПКМ: назад
+
+pizzamenu.complete.capture=Нажмите клавишу или кнопку мыши · Esc — отмена
+pizzamenu.complete.pick_key=Выбрать SK
+pizzamenu.program.toc.15=Клавиши и параллельность
+pizzamenu.program.page.22=Подсказки и System Key\n\nНачните вводить команду или инструкцию. Над строкой появятся варианты. Стрелки вверх/вниз выбирают вариант, Tab вставляет его.\n\nКлавиши: #RSHIFT, #LCTRL, #LCLICK. Регистр не важен. Введите # и нажмите Tab, затем нужную клавишу. Для #r показываются подходящие имена.
+pizzamenu.program.page.23=Параллельные инструкции\n\nСоседние строки с | начинают выполняться вместе. Следующая строка ждёт окончания всей группы.\n\n|hold #LSHIFT 2s\n|press #LCLICK\nrepeat 2\n  |hold #LSHIFT 2s\n  |press #RCLICK\nend\nhold W
+pizzamenu.program.page.24=Удержание без времени\n\nhold W\nwait 2s\nrelease W\n\nБез времени hold держит клавишу до release или остановки программы.\nrelease all\n\nВ конце программы удержание продолжается. Для остановки используйте кнопку остановки программы. При паузе клавиши временно отпускаются.
+pizzamenu.program.page.25=Правила параллельности\n\nПустая строка или строка без | завершает группу. Группу можно поместить внутри repeat/if. Сами repeat, if, else и end нельзя начинать с |.\n\nВремя группы равно самому долгому действию, а не сумме времён. Удержание без времени не задерживает следующую строку.\n\nСтарые программы с именами клавиш без # продолжают работать.

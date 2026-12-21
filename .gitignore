@@ -75,3 +75,5 @@ Desktop.ini
 # Local tooling
 /.serena/
 __pycache__/
+
+/.gradle-home/

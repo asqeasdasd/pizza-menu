@@ -63,7 +63,7 @@ public final class ProgrammingBookScreen extends GuiScreen {
         }
         if(System.currentTimeMillis()<copiedUntil)MenuStyle.centered(Text.tr("pizzamenu.program.copied"),left+half,Math.max(1,top-12),MenuStyle.TEXT);
         MenuStyle.button("<",left+8,top+panelHeight-23,22,16,mx,my,page>0&&flip==0);
-        MenuStyle.button(">",left+panelWidth-30,top+panelHeight-23,22,16,mx,my,page<9&&flip==0);
+        MenuStyle.button(">",left+panelWidth-30,top+panelHeight-23,22,16,mx,my,page<12&&flip==0);
 
     }
     private void drawPage(int index,int x,int w,int mx,int my){
@@ -73,7 +73,7 @@ public final class ProgrammingBookScreen extends GuiScreen {
         if(index==0){
             MenuStyle.text(Text.tr("pizzamenu.program.start"),x+12,top+12,0xff553d22);
             MenuStyle.text(Text.tr("pizzamenu.program.contents"),x+12,top+34,0xff6b4a24);
-            int[] destinations={1,2,3,4,5,6,8,10,12,13,14,15,16,18};
+            int[] destinations={1,2,3,4,5,6,8,10,12,13,14,15,16,18,20,22};
             for(int i=0;i<destinations.length;i++){
                 int yy=top+51+i*10;String label=Text.tr("pizzamenu.program.toc."+i)+"  "+(destinations[i]+1);
                 MenuStyle.text(MenuStyle.trim(label,w-26),x+12,yy,MenuStyle.inside(mx,my,x+9,yy-1,w-18,11)?0xffa56320:0xff665030);
@@ -109,14 +109,14 @@ public final class ProgrammingBookScreen extends GuiScreen {
 
         MenuStyle.centered(Integer.toString(index+1),x+w/2,top+panelHeight-28,0xff846b42);
     }
-    private void turn(int direction){if(flip!=0)return;next=Math.max(0,Math.min(9,page+direction));if(next!=page)flip=System.nanoTime();}
+    private void turn(int direction){if(flip!=0)return;next=Math.max(0,Math.min(12,page+direction));if(next!=page)flip=System.nanoTime();}
     protected void mouseClicked(int x,int y,int button){
         if(MenuControls.right(parent,button))return;
         if(button==1){MenuControls.back(parent);return;}if(button!=0||flip!=0)return;
         if(MenuStyle.inside(x,y,left+8,top+panelHeight-23,22,16)){turn(-1);return;}
         if(MenuStyle.inside(x,y,left+panelWidth-30,top+panelHeight-23,22,16)){turn(1);return;}
         if(page==0){
-            int[] destinations={1,2,3,4,5,6,8,10,12,13,14,15,16,18};
+            int[] destinations={1,2,3,4,5,6,8,10,12,13,14,15,16,18,20,22};
             for(int i=0;i<destinations.length;i++)if(MenuStyle.inside(x,y,left+9,top+50+i*10,panelWidth/2-18,11)){
                 next=destinations[i]/2;if(next!=page)flip=System.nanoTime();return;
             }
@@ -130,14 +130,15 @@ public final class ProgrammingBookScreen extends GuiScreen {
             setClipboardString(hit.text);copiedUntil=System.currentTimeMillis()+1300;return;
         }
     }
-    public static String templateForPage(int index){if(index==18)return "wait (E)\nif health < 10 and not key(LSHIFT)\n  message Low health\nelse\n  message Ready\nend";if(index==19)return "repeat\n  wait (F)\n  if key(LSHIFT) or key(LCONTROL)\n    message Modifier pressed\n  else\n    message F pressed\n  end\nend";return index>=6&&index<6+TEMPLATES.length?TEMPLATES[index-6]:null;}
+    public static String templateForPage(int index){if(index==23)return "|hold #LSHIFT 2s\n|press #LCLICK\nrepeat 2\n  |hold #LSHIFT 2s\n  |press #RCLICK\nend\nhold W";if(index==24)return "hold W\nwait 2s\nrelease W";if(index==20)return "trash";if(index==18)return "wait (E)\nif health < 10 and not key(LSHIFT)\n  message Low health\nelse\n  message Ready\nend";if(index==19)return "repeat\n  wait (F)\n  if key(LSHIFT) or key(LCONTROL)\n    message Modifier pressed\n  else\n    message F pressed\n  end\nend";return index>=6&&index<6+TEMPLATES.length?TEMPLATES[index-6]:null;}
     public static String instruction(String text){
         String line=text.trim();int separator=line.indexOf('\u2014');if(separator>=0)line=line.substring(0,separator).trim();
+        if(line.startsWith("|")&&instruction(line.substring(1))!=null)return line;
         if(line.startsWith("/"))return line;
         if(line.startsWith("{")){int end=line.indexOf('}');return end>=0?line.substring(0,end+1):null;}
         if(line.startsWith("repeat")){String[] parts=line.split(" +");return parts.length>1&&parts[1].matches("[0-9]+")?"repeat "+parts[1]:"repeat";}
         if(line.equals("end"))return line;
-        if(line.matches("(?:if|else|wait|click|press|hold|slot|command|say|message|calculator|calc|display|timer)(?: .*|$)"))return line;
+        if(line.matches("(?:if|else|wait|click|press|hold|release|slot|command|say|message|calculator|calc|display|timer|trash)(?: .*|$)"))return line;
         if(line.matches("(?:sqrt|cbrt|abs|floor|ceil|sin|cos|tan|log|ln)\\(.*")){
             int end=line.indexOf(')');return end>=0?line.substring(0,end+1):line;
         }

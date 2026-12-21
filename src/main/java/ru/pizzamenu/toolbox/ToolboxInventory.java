@@ -1,15 +1,16 @@
 package ru.pizzamenu.toolbox;
 
 import ru.pizzamenu.item.ModItems;
-import ru.pizzamenu.network.ServerBridge;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
+
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 
 public final class ToolboxInventory {
-    private static void give(EntityPlayerMP p,ItemStack item){if(item==null||item.stackSize<=0)return;p.inventory.addItemStackToInventory(item);if(item.stackSize>0)p.dropPlayerItemWithRandomChoice(item,false);}
+    static void give(EntityPlayerMP p,ItemStack item){if(item==null||item.stackSize<=0)return;p.inventory.addItemStackToInventory(item);if(item.stackSize>0)p.dropPlayerItemWithRandomChoice(item,false);}
     static void apply(EntityPlayerMP p,ToolboxWire.Request r){
+        ToolboxGuard.reconcile(p);
         if(p.inventory.currentItem!=r.hand||!p.isEntityAlive())return;ItemStack held=p.inventory.mainInventory[r.hand];if(!ToolboxData.isBox(held))return;
         ToolboxData data=ToolboxData.read(held);boolean initialized=held.getTagCompound()!=null&&held.getTagCompound().getCompoundTag(ToolboxData.TAG).hasKey("id");if(initialized?!data.id.equals(r.id):!r.id.isEmpty())return;
         if(r.operation==0){update(p,r.hand,data.wrap(held));return;}
@@ -25,37 +26,6 @@ public final class ToolboxInventory {
         else next=data.wrap(null);
         update(p,r.hand,next);give(p,overflow);sync(p);
     }
-    private static void update(EntityPlayerMP p,int slot,ItemStack value){p.inventory.mainInventory[slot]=value;sync(p);}
-    private static void sync(EntityPlayerMP p){p.inventory.markDirty();p.inventoryContainer.detectAndSendChanges();}
-    @SubscribeEvent public void finished(net.minecraftforge.event.entity.player.PlayerUseItemEvent.Finish e){if(e.entityPlayer.worldObj.isRemote||!ToolboxData.isBox(e.item))return;ToolboxData data=ToolboxData.read(e.item);e.result=e.result==null||e.result.stackSize<=0?data.select(data.active):data.wrap(e.result);}
-    private static boolean exists(EntityPlayerMP p,String id){
-        if(!p.isEntityAlive()||!net.minecraft.server.MinecraftServer.getServer().getConfigurationManager().playerEntityList.contains(p))return true;
-        for(ItemStack item:p.inventory.mainInventory)if(same(item,id))return true;
-        for(Object object:p.openContainer.inventorySlots)if(same(((net.minecraft.inventory.Slot)object).getStack(),id))return true;
-        for(Object object:p.worldObj.loadedEntityList)if(object instanceof net.minecraft.entity.item.EntityItem&&same(((net.minecraft.entity.item.EntityItem)object).getEntityItem(),id))return true;
-        return false;
-    }
-    private static boolean same(ItemStack item,String id){return item != null && item.stackSize > 0 && item.getTagCompound() != null
-                && id.equals(item.getTagCompound().getCompoundTag(ToolboxData.TAG).getString("id"));}
-    @SubscribeEvent public void used(net.minecraftforge.event.entity.player.PlayerInteractEvent e){capture(e.entityPlayer);}
-    @SubscribeEvent public void mined(net.minecraftforge.event.world.BlockEvent.BreakEvent e){capture(e.getPlayer());}
-    @SubscribeEvent public void attacked(net.minecraftforge.event.entity.player.AttackEntityEvent e){capture(e.entityPlayer);}
-    private static void capture(net.minecraft.entity.player.EntityPlayer player){
-        if(!(player instanceof EntityPlayerMP))return;EntityPlayerMP p=(EntityPlayerMP)player;ItemStack original=p.getHeldItem();if(!ToolboxData.isBox(original)||original.getItem()==ModItems.toolbox)return;ToolboxData data=ToolboxData.read(original);int hand=p.inventory.currentItem;
-        ServerBridge.enqueue(()->{
-            if(p.inventory.currentItem!=hand||exists(p,data.id))return;
-            ItemStack current=p.inventory.mainInventory[hand];
-            if (current != null && current.stackSize > 0 && current != original) {
-                give(p,data.select(data.active));
-                sync(p);
-                return;
-            }
-            ItemStack extra=null;if(current!=null&&current.stackSize>1){extra=current.copy();extra.stackSize--;}
-            update(p,hand,current==null||current.stackSize<=0?data.select(data.active):data.wrap(current));give(p,extra);sync(p);
-        });
-    }
-    @SubscribeEvent public void broken(net.minecraftforge.event.entity.player.PlayerDestroyItemEvent e){
-        if(!(e.entityPlayer instanceof EntityPlayerMP)||e.entityPlayer.worldObj.isRemote||!ToolboxData.isBox(e.original))return;EntityPlayerMP p=(EntityPlayerMP)e.entityPlayer;ToolboxData data=ToolboxData.read(e.original);int hand=p.inventory.currentItem;
-        ServerBridge.enqueue(()->{if(exists(p,data.id))return;ItemStack box=data.select(data.active);ItemStack current=p.inventory.mainInventory[hand];if(current==null||current.stackSize<=0)update(p,hand,box);else give(p,box);sync(p);});
-    }
+    static void update(EntityPlayerMP p,int slot,ItemStack value){p.inventory.mainInventory[slot]=value;ToolboxGuard.remember(p);sync(p);}
+    static void sync(EntityPlayerMP p){p.inventory.markDirty();p.inventoryContainer.detectAndSendChanges();}
 }

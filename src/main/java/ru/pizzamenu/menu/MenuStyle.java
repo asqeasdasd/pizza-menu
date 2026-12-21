@@ -3,7 +3,6 @@ package ru.pizzamenu.menu;
 import ru.pizzamenu.item.HeadItemRenderer;
 import ru.pizzamenu.item.ModItems;
 import ru.pizzamenu.player.PlayerHeads;
-import ru.pizzamenu.toolbox.ToolboxColors;
 import ru.pizzamenu.toolbox.ToolboxData;
 
 import net.minecraft.client.Minecraft;
@@ -75,9 +74,31 @@ public final class MenuStyle extends Gui {
         }
         GL11.glPopMatrix();
     }
-    public static void item(ItemStack stack, int cx, int cy, float scale) {
+    // Build identical horizontal pixel runs once; no trigonometry or per-pixel draws per frame.
+    private static final int[][] GEAR_RUNS=gearRuns();
+    private static int gearColor(int x,int y){
+        double dx=x-11.5,dy=y-11.5,r=Math.sqrt(dx*dx+dy*dy),a=Math.atan2(dy,dx);
+        double outer=Math.cos(a*8)>.2?11.8:9.1;
+        if(r>outer||r<4)return 0;
+        return r>outer-1.25||r<5?0xff3d2913
+            :dx+dy<-2?0xffffe2a0:dx+dy>7?0xff8f5c22:0xffc99746;
+    }
+    private static int[][] gearRuns(){
+        java.util.List<int[]> runs=new java.util.ArrayList<>();
+        for(int y=0;y<24;y++)for(int x=0;x<24;){
+            int start=x,color=gearColor(x,y);while(++x<24&&gearColor(x,y)==color){}
+            if(color!=0)runs.add(new int[]{start,y,x-start,color});
+        }
+        return runs.toArray(new int[runs.size()][]);
+    }
+    /** A standalone beveled brass gear, without the decorative item's square tile. */
+    public static void gear(int cx,int cy,float scale){
+        GL11.glPushMatrix();GL11.glTranslatef(cx-12*scale,cy-12*scale,0);GL11.glScalef(scale,scale,1);
+        for(int[] run:GEAR_RUNS)rect(run[0],run[1],run[2],1,run[3]);
+        GL11.glPopMatrix();
+    }    public static void item(ItemStack stack, int cx, int cy, float scale) {
         if (stack == null) { lock(cx, cy, scale); return; }
-        if(ToolboxData.isBox(stack)&&stack.getItem()!=ModItems.toolbox)stack=ToolboxColors.icon(stack);
+        if(ToolboxData.isBox(stack)&&stack.getItem()!=ModItems.toolbox)ru.pizzamenu.toolbox.ToolboxItemRenderer.prepare(stack);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS); GL11.glPushMatrix();
         try {
             RenderHelper.enableGUIStandardItemLighting();
@@ -86,7 +107,7 @@ public final class MenuStyle extends Gui {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,240,240);
             GL11.glTranslatef(cx - 8 * scale, cy - 8 * scale, 100); GL11.glScalef(scale, scale, 1);
             GL11.glColor4f(1, 1, 1, 1);
-            if(stack.getTagCompound()!=null&&stack.getTagCompound().hasKey("PizzaUUID")&&PlayerHeads.record(stack)!=null)new HeadItemRenderer().renderItem(net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY,stack);
+            if(!ToolboxData.isBox(stack)&&stack.getTagCompound()!=null&&stack.getTagCompound().hasKey("PizzaUUID")&&PlayerHeads.record(stack)!=null)new HeadItemRenderer().renderItem(net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY,stack);
             else ITEMS.renderItemAndEffectIntoGUI(mc().fontRenderer, mc().getTextureManager(), stack, 0, 0);
         } finally {
             RenderHelper.disableStandardItemLighting();

@@ -439,3 +439,33 @@ pizzamenu.toolbox.hotbar=Hotbar
 
 itemGroup.pizzamenu=Pizza Menu
 item.pizzamenu.tab_icon.name=Pizza slice
+
+pizzamenu.trash.title=Trash (128 stacks per slot)
+pizzamenu.trash.warning=Esc / E or bin: delete contents
+pizzamenu.trash.server=Trash requires Pizza Menu 0.9.3 on the server.
+pizzamenu.program.page.20=Trash\n\ntrash\n\n36 slots, up to 128 normal stacks per slot.\n\nLeft click: transfer a stack. Right click: transfer one item. Hold Shift + LMB and sweep over stacks to transfer several.\n\nHover the bin to open its lid. Click it to empty the trash with a shake and sound. The window stays open.
+pizzamenu.program.page.21=Clearing trash\n\ntrash\nmessage Trash closed\n\nEsc or E empties and closes the trash.\n\nOther screen changes, death and disconnects preserve its contents. Reopen trash to continue. Stored items belong to this player and world. Requires the same updated mod on the server.
+pizzamenu.trash.timeout=The server did not open the trash window.
+pizzamenu.program.toc.14=Trash
+
+pizzamenu.trash.heading=Trash
+pizzamenu.trash.capacity=128 stacks per slot
+pizzamenu.trash.sweep=Hold Shift + LMB and sweep to transfer
+pizzamenu.trash.empty=Empty trash: left click
+
+item.pizzamenu.pocket_trash.name=Pocket Trash
+pizzamenu.trash.item_hint=Right-click to open your personal trash
+
+item.pizzamenu.raw_pizza.name=Unbaked Pizza Slice
+pizzamenu.pizza.open_hint=Right-click to open Pizza Menu
+
+pizzamenu.sector.edit=Edit
+pizzamenu.type.edit_hint=1: edit / 2: reset / RMB: back
+
+pizzamenu.complete.capture=Press a key or mouse button · Esc cancels
+pizzamenu.complete.pick_key=Choose SK
+pizzamenu.program.toc.15=Keys and parallel actions
+pizzamenu.program.page.22=Suggestions and System Keys\n\nStart typing a command or instruction. Suggestions appear above the line. Up/down selects a suggestion; Tab inserts it.\n\nKeys: #RSHIFT, #LCTRL, #LCLICK. Case does not matter. Type # and press Tab, then press a key. #r filters key names.
+pizzamenu.program.page.23=Parallel instructions\n\nAdjacent lines starting with | begin together. The next instruction waits for the entire group.\n\n|hold #LSHIFT 2s\n|press #LCLICK\nrepeat 2\n  |hold #LSHIFT 2s\n  |press #RCLICK\nend\nhold W
+pizzamenu.program.page.24=Holding without a duration\n\nhold W\nwait 2s\nrelease W\n\nWithout a duration, hold keeps a key down until release or program stop.\nrelease all\n\nKeys remain held at the end of the program. Use the program stop button to stop. Pausing temporarily releases keys.
+pizzamenu.program.page.25=Parallel group rules\n\nA blank line or a line without | ends the group. Groups work inside repeat/if. Do not prefix repeat, if, else or end with |.\n\nGroup duration is the longest action, not the sum. A hold without a duration does not delay the next line.\n\nOld programs using key names without # continue to work.

@@ -32,6 +32,20 @@ public class ConnectionCapabilitiesTest {
         ConnectionCapabilities release = ConnectionCapabilities.remote(Collections.singletonMap("pizzamenu","0.9.0"));
         assertTrue(release.commands && release.dimensions && release.profiles);
         assertTrue(release.skins && release.shares && release.toolbox);
+        assertFalse(release.trash);
+        ConnectionCapabilities updated = ConnectionCapabilities.remote(Collections.singletonMap("pizzamenu","0.9.1-snapshot"));
+        assertTrue(updated.toolbox && updated.commands);
+        assertFalse(updated.trash);
+        assertFalse(ConnectionCapabilities.remote(Collections.singletonMap("pizzamenu","0.9.2-snapshot")).trash);
+        assertTrue(ConnectionCapabilities.remote(Collections.singletonMap("pizzamenu","0.9.3-snapshot")).trash);
+        assertTrue(ConnectionCapabilities.remote(Collections.singletonMap("pizzamenu","0.9.4-snapshot")).trash);
+        assertTrue(ConnectionCapabilities.remote(Collections.singletonMap("pizzamenu","0.9.5-snapshot")).trash);
+        assertTrue(ConnectionCapabilities.remote(Collections.singletonMap("pizzamenu","0.9.6-snapshot")).trash);
+        assertTrue(ConnectionCapabilities.remote(Collections.singletonMap("pizzamenu","0.9.7-snapshot")).trash);
+        assertTrue(ConnectionCapabilities.remote(Collections.singletonMap("pizzamenu","0.9.9-snapshot")).trash);
+        assertTrue(ConnectionCapabilities.remote(Collections.singletonMap("pizzamenu","0.9.10-snapshot")).trash);
+        assertTrue(ConnectionCapabilities.integrated(false).trash);
+        assertFalse(ConnectionCapabilities.NONE.trash);
     }
 
     @Test

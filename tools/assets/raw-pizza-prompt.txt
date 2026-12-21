@@ -1,0 +1,5 @@
+Mode: built-in image_gen image edit, transparent background.
+Reference: src/main/resources/assets/pizzamenu/textures/items/pizza_tab.png
+Prepared with: tools/assets/prepare-raw-pizza.ps1 (nearest-neighbor atlas normalization, 64x64).
+
+Edit the supplied existing Minecraft pizza slice item sprite into its RAW UNCOOKED counterpart. Preserve the exact silhouette, diagonal orientation, chunky pixel grid, placement, proportions and transparent background of the original. This is one tiny inventory icon in the same gold/cream retro Minecraft mod style. Change toasted orange/brown crust into pale beige raw dough, golden melted cheese into pale cream unbaked cheese, keep the same red toppings but less toasted, remove toasted/burnt highlights. Crisp nearest-neighbor pixel art, no antialiasing, no text, no frame, no extra objects, no checkerboard drawn into the image. Match the reference pixel grid at 64x64 logical pixels. The sprite should stay instantly recognizable as the same pizza slice before baking. Transparent background required.

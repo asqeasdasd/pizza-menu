@@ -69,7 +69,8 @@ public final class WindowDesk {
         if(background!=null){background.resizeFor(event.resolution.getScaledWidth(),event.resolution.getScaledHeight());background.renderWindow(-100,-100);}
     }
     @SubscribeEvent public void gui(GuiScreenEvent.DrawScreenEvent.Post event){
-        if(event.gui instanceof Desktop)return;
+        // Forge posts this event with the current screen after drawing; it may have closed.
+        if(event.gui==null||event.gui instanceof Desktop)return;
         draw(event.gui.width,event.gui.height,event.mouseX,event.mouseY);
     }
     private static final class Desktop extends GuiScreen {

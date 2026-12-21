@@ -9,7 +9,12 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
 public final class ToolboxWire {
     public static volatile boolean supported;
-    public static void init(){ServerBridge.NET.registerMessage(Handler.class,Request.class,15,Side.SERVER);net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ToolboxInventory());}
+    public static void init(){
+        ServerBridge.NET.registerMessage(Handler.class,Request.class,15,Side.SERVER);
+        ToolboxGuard guard=new ToolboxGuard();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(guard);
+        cpw.mods.fml.common.FMLCommonHandler.instance().bus().register(guard);
+    }
     public static class Request implements IMessage {
         public int operation,hand,slot,target;public boolean insert;public String id="";
         public Request(){}public Request(int op,int hand,String id,int slot,int target,boolean insert){operation=op;this.hand=hand;this.id=id;this.slot=slot;this.target=target;this.insert=insert;}

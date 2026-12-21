@@ -1,0 +1,6 @@
+Mode: built-in image_gen image edit, transparent background.
+Target reference: tools/assets/pocket-trash-base.png
+Style reference: src/main/resources/assets/pizzamenu/textures/items/calculator.png
+Prepared with: tools/assets/prepare-pocket-trash.ps1 (nearest-neighbor atlas normalization, 64x64).
+
+Edit Image 1, the pocket trash can inventory sprite, to match the polished pixel-art item style of Image 2, the calculator. Image 1 is the edit target, Image 2 is STYLE REFERENCE ONLY; do not draw a calculator. Preserve the recognizable upright trash bin silhouette, closed lid with small handle, and three vertical recessed ribs. Render a beautiful compact brass/gold trash bin with dark chocolate brown outlines and recessed body, amber and gold bevels, cream highlights, warm shading, same rich material and chunked pixel art as the calculator. This is a standalone Minecraft inventory item sprite, not a UI panel: no buttons, no screen, no text, no frame around the whole image. Center one bin on a genuinely transparent square background, fill most of the canvas with a small consistent margin. Front-facing icon with a subtle right-side shadow, visually readable at 16 inventory pixels. 64x64 logical pixel art, crisp square pixel edges. Match the visual quality and palette of the calculator so both look like items from the same mod.

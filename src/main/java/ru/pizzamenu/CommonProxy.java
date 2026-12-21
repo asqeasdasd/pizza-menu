@@ -7,6 +7,8 @@ import ru.pizzamenu.profile.ProfileWire;
 import ru.pizzamenu.share.ShareWire;
 
 public class CommonProxy {
+    public void pizzaMenu() {}
+    public Object trash(net.minecraft.entity.player.EntityPlayer player) { return null; }
     public void playerSkins(net.minecraft.network.INetHandler sender, ru.pizzamenu.player.PlayerSkinsWire.Reply reply) {}
     public void negotiated(ru.pizzamenu.network.ConnectionCapabilities capabilities) {}
     public void share(ShareWire.Packet packet){}

@@ -29,7 +29,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import java.util.*;
 
-public final class CommandEditorScreen extends GuiScreen implements IconReceiver,HotkeyReceiver {
+public final class CommandEditorScreen extends CompletionScreen implements IconReceiver,HotkeyReceiver {
     private final PizzaMenuScreen parent;
     private final int menu,sector;
     private SlotConfig draft;
@@ -39,6 +39,7 @@ public final class CommandEditorScreen extends GuiScreen implements IconReceiver
     private String nameValue,commandValue,message="";
     private boolean binding,players;
     private int playerScroll;
+    @Override protected WrappedCommandField completionField(){return command;}
     public CommandEditorScreen(PizzaMenuScreen parent,int menu,int sector){
         this.parent=parent;this.menu=menu;this.sector=sector;
         SlotConfig old=ClientProxy.state.slot(menu,sector,false);draft=old==null?new SlotConfig():old.copy();
@@ -79,7 +80,7 @@ public final class CommandEditorScreen extends GuiScreen implements IconReceiver
         if(MenuStyle.inside(mx,my,left+122,top+51,22,22))hint=Text.tr("pizzamenu.command.paste.hint");
         MenuStyle.centered(MenuStyle.trim(hint,panelWidth-14),left+panelWidth/2,top+panelHeight-9,0xffddbd74);
         ProgramVisuals.header(left+panelWidth/2,top-3,false);
-        if(players)drawPlayers(mx,my);
+        if(players)drawPlayers(mx,my);else command.drawSuggestions();
     }
     private int popupWidth(){return Math.min(240,panelWidth-24);}
     private List<PlayerRecord> filtered(){
@@ -100,6 +101,7 @@ public final class CommandEditorScreen extends GuiScreen implements IconReceiver
         MenuStyle.text(MenuStyle.trim(status,w-16),x+8,y+116,0xffb5a27a);
     }
     @Override protected void mouseClicked(int x,int y,int button){
+        if(command.captureMouse(button))return;
         if(players&&button==1){players=false;return;}
         if(MenuControls.right(parent,button))return;
         if(players){
@@ -137,9 +139,11 @@ public final class CommandEditorScreen extends GuiScreen implements IconReceiver
         ClientProxy.state.configure(menu,sector,false,draft);MenuControls.back(parent);
     }
     @Override protected void keyTyped(char c,int key){
+        if(command.capturing()){command.key(c,key);return;}
         if(players){if(key==Keyboard.KEY_ESCAPE)players=false;else{search.textboxKeyTyped(c,key);playerScroll=0;}return;}
         if(binding){if(Keyboard.isRepeatEvent())return;if(key==Keyboard.KEY_ESCAPE||key==Keyboard.KEY_BACK||key==Keyboard.KEY_DELETE){hotkey(0,0);binding=false;}else if(HotkeyModifiers.bit(key)==0){hotkey(key,HotkeyModifiers.current(key));binding=false;}return;}
         if(key==Keyboard.KEY_ESCAPE){MenuControls.back(parent);return;}
+        if(command.focused()&&(key==Keyboard.KEY_TAB||key==Keyboard.KEY_UP||key==Keyboard.KEY_DOWN)&&command.key(c,key))return;
         if(key==Keyboard.KEY_TAB){boolean was=name.isFocused();name.setFocused(!was);command.focus(was);return;}
         if(!name.textboxKeyTyped(c,key))command.key(c,key);
     }

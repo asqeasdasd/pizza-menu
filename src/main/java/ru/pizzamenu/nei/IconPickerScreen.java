@@ -69,8 +69,21 @@ public class IconPickerScreen extends GuiContainer {
         }catch(ReflectiveOperationException e){error=Text.tr("pizzamenu.icon.api.error");return false;}
     }
     public void finish(){NeiBridge.clearFocus();MenuControls.back(parent);Keyboard.enableRepeatEvents(true);}
+    public boolean rightClick(int x,int y){
+        if(NeiBridge.clearSearch(x,y)){
+            if(playerSearch!=null)playerSearch.setFocused(false);
+            return true;
+        }
+        if(playerSearch!=null&&MenuStyle.inside(x,y,guiLeft+10,guiTop+60,190,18)){
+            playerSearch.setText("");playerSearch.setFocused(true);scroll=0;NeiBridge.clearFocus();return true;
+        }
+        finish();return true;
+    }
     @Override public void handleMouseInput(){
-        if(Mouse.getEventButtonState()&&Mouse.getEventButton()==1){finish();return;}
+        if(Mouse.getEventButtonState()&&Mouse.getEventButton()==1){
+            int x=Mouse.getEventX()*width/mc.displayWidth,y=height-Mouse.getEventY()*height/mc.displayHeight-1;
+            rightClick(x,y);return;
+        }
         if(Mouse.getEventButtonState()&&Mouse.getEventButton()==0&&!NeiBridge.alt()){
             int x=Mouse.getEventX()*width/mc.displayWidth,y=height-Mouse.getEventY()*height/mc.displayHeight-1;
             if(headClick(x,y)||choose(x,y))return;

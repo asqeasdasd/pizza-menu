@@ -4,6 +4,7 @@ import ru.pizzamenu.ClientProxy;
 import ru.pizzamenu.Text;
 import ru.pizzamenu.command.CommandEditorScreen;
 import ru.pizzamenu.command.WrappedCommandField;
+import ru.pizzamenu.command.CompletionScreen;
 import ru.pizzamenu.input.HotkeyModifiers;
 import ru.pizzamenu.input.HotkeyReceiver;
 import ru.pizzamenu.input.KeyboardPickerScreen;
@@ -21,10 +22,11 @@ import net.minecraft.client.gui.*;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-public final class ProgrammingEditorScreen extends GuiScreen implements IconReceiver,HotkeyReceiver {
+public final class ProgrammingEditorScreen extends CompletionScreen implements IconReceiver,HotkeyReceiver {
     private final PizzaMenuScreen parent;private final int menu,sector;private final SlotConfig draft;
     private GuiTextField name;private WrappedCommandField program;
     private int left,top,panelWidth,panelHeight;private String message="";private boolean binding;
+    @Override protected WrappedCommandField completionField(){return program;}
     public ProgrammingEditorScreen(PizzaMenuScreen parent,int menu,int sector,SlotConfig draft){this.parent=parent;this.menu=menu;this.sector=sector;this.draft=draft;draft.type="program";}
     public void initGui(){
         NeiBridge.clearFocus();
@@ -49,8 +51,10 @@ public final class ProgrammingEditorScreen extends GuiScreen implements IconRece
         if(MenuStyle.inside(mx,my,left+122,top+51,22,22))hint=Text.tr("pizzamenu.command.paste.hint");
         if(MenuStyle.inside(mx,my,left+148,top+51,22,22))hint=Text.tr("pizzamenu.keyboard.open");
         MenuStyle.centered(MenuStyle.trim(hint,panelWidth-14),left+panelWidth/2,top+panelHeight-9,0xffddbd74);ProgramVisuals.header(left+panelWidth/2,top-3,true);
+        program.drawSuggestions();
     }
     protected void mouseClicked(int x,int y,int button){
+        if(program.captureMouse(button))return;
         if(MenuControls.right(parent,button))return;
         if(button!=0)return;if(binding){binding=false;return;}
         if(MenuStyle.inside(x,y,left+panelWidth/2-20,top-48,40,48)){
@@ -72,8 +76,10 @@ public final class ProgrammingEditorScreen extends GuiScreen implements IconRece
         draft.type="program";ClientProxy.state.configure(menu,sector,false,draft);MenuControls.back(parent);
     }
     protected void keyTyped(char c,int key){
+        if(program.capturing()){program.key(c,key);return;}
         if(binding){if(HotkeyModifiers.bit(key)!=0)return;hotkey(key==Keyboard.KEY_ESCAPE||key==Keyboard.KEY_BACK||key==Keyboard.KEY_DELETE?0:key,HotkeyModifiers.current(key));binding=false;return;}
         if(key==Keyboard.KEY_ESCAPE){MenuControls.back(parent);return;}
+        if(program.focused()&&(key==Keyboard.KEY_TAB||key==Keyboard.KEY_UP||key==Keyboard.KEY_DOWN)&&program.key(c,key))return;
         if(key==Keyboard.KEY_TAB){boolean focused=name.isFocused();name.setFocused(!focused);program.focus(focused);return;}
         if(!name.textboxKeyTyped(c,key))program.key(c,key);
     }
